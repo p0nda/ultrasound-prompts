@@ -1,0 +1,52 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+*secret*.json
+
+# Python / Node / local virtual environments & dependencies
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Large binaries, audio, spreadsheets, and local eval dumps
+# (Archive non-Git binaries & eval workbooks to Google Drive AG-Backend/projects/ultrasound-prompts/artifacts/)
+*.xlsx
+*.xls
+*.csv
+*.parquet
+*.pdf
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.mp4
+*.zip
+*.tar.gz
+*.dtt
+tmp/
+scratch/
+*.log
+
+# NOTE: .gsd/ is intentionally tracked in Git for spec-driven persistence.
