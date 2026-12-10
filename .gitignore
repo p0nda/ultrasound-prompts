@@ -49,4 +49,4 @@ tmp/
 scratch/
 *.log
 
-# NOTE: .gsd/ is intentionally tracked in Git for spec-driven persistence.
+# NOTE: .planning/ (official @opengsd/gsd-core) is intentionally tracked in Git as the single source of truth alongside code.
