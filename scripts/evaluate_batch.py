@@ -128,7 +128,7 @@ def extract_iud(t: str):
 
 def extract_ovary(t: str, side: str):
     m = re.search(
-        rf"{side}卵巢(?:[：:,，\s]*(?:隐约见|边界欠清|边界不清|显示欠清))?[：:]?\s*(?:大小约?\s*)?(\d+(?:\.\d+)?)\s*[*×xX]\s*(\d+(?:\.\d+)?)(?:\s*[*×xX]\s*(\d+(?:\.\d+)?))?\s*mm",
+        rf"{side}卵巢(?:[：:,，\s]*(?:隐约见|边界欠清|边界不清|显示欠清))?[：:,，\s]*(?:大小约?\s*)?(\d+(?:\.\d+)?)\s*[*×xX]\s*(\d+(?:\.\d+)?)(?:\s*[*×xX]\s*(\d+(?:\.\d+)?))?\s*mm",
         t,
     )
     if m:
@@ -366,14 +366,35 @@ def evaluate_report(gen_text: str, formal_text: str, raw_text: str):
             else:
                 defects.append(("P2", "内膜数值微差", f"生成{ge[1]}mm vs GT{fe[1]}mm", "T3-外部因素(未口述/手改)", "医生审图微调(≤1mm)"))
 
-    # Cervix
+    # Cervix (P0 mandatory metric)
     gcx, fcx = extract_cx(gf), extract_cx(ff)
     if gcx != fcx:
         if gcx is None and fcx is not None:
             if re.search(r"宫颈\s*2\s*期|风景|共减|森森", raw):
-                defects.append(("P1", "宫颈长度缺失(ASR同音)", f"缺宫颈{fcx}mm(原文含同音错字)", "T1-确定性Harness可解", "H5:ASR同音词表预处理"))
+                defects.append(("P0", "宫颈长度缺失(ASR同音)", f"缺宫颈{fcx}mm(原文含同音错字)", "T1-确定性Harness可解", "H5:ASR同音词表预处理"))
             else:
-                defects.append(("P1", "宫颈长度缺失", f"缺宫颈{fcx}mm", "T2-Harness校验+Prompt协同", "H-Audit:无标签单值顺序校验"))
+                def _cx_num_in_raw(text: str, val: float) -> bool:
+                    n = int(round(val))
+                    cands = [str(val).rstrip("0").rstrip("."), str(n)]
+                    cn_dig = {0: "零", 1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九"}
+                    if 10 <= n <= 99:
+                        t, u = divmod(n, 10)
+                        if u == 0:
+                            cands.extend([f"{cn_dig[t]}十", f"{cn_dig[t]}零", f"{cn_dig[t]}〇"])
+                        else:
+                            cands.append(f"{cn_dig[t]}{cn_dig[u]}")
+                            cands.append(f"{'十' if t == 1 else cn_dig[t] + '十'}{cn_dig[u]}")
+                            if t == 1:
+                                cands.append(f"幺{cn_dig[u]}")
+                    return any(c in text for c in cands if c)
+
+                if len(raw) < 20 or "插入常规模板" in raw or (
+                    not re.search(r"宫颈|公斤|公颈", raw) and not _cx_num_in_raw(raw, fcx)
+                ):
+                    tier_tag = "T3-ASR原文缺失(非Prompt问题)"
+                else:
+                    tier_tag = "T2-Harness校验+Prompt协同"
+                defects.append(("P0", "宫颈长度缺失", f"缺宫颈{fcx}mm", tier_tag, "H-Audit:无标签单值顺序校验"))
         elif gcx is not None and fcx is not None:
             sev = "P1" if abs(gcx - fcx) >= 3 else "P2"
             defects.append((sev, "宫颈数值偏差", f"生成{gcx}mm vs GT{fcx}mm", "T3-外部因素(未口述/手改)", "ASR单字误听或医生手改"))
