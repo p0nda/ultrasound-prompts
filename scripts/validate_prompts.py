@@ -83,18 +83,20 @@ def check_v3():
 
     clean_path = V3_DIR / "clean_v3.md"
     clean_bytes = clean_path.stat().st_size
-    assert clean_bytes < 22000, f"v3/clean_v3.md too large ({clean_bytes} bytes >= 22KB)"
+    assert clean_bytes < 30000, f"v3/clean_v3.md too large ({clean_bytes} bytes >= 30KB)"
     c_txt = clean_path.read_text(encoding="utf-8")
-    for req in ["##任务要求", "##任务说明", "##输出格式", "{voiceInfo}", "<原始口述>", "</原始口述>", "processed_text"]:
+    for req in ["##任务要求", "##任务说明", "##输出格式", "{voiceInfo}", "<原始口述>", "</原始口述>", "thinkOut", "processed_text"]:
         assert req in c_txt, f"clean_v3.md missing required token: {req}"
     c_ph = sorted(set(re.findall(r"\{[^{}\":\s]+\}", split_non_json(c_txt))))
     assert c_ph == ["{voiceInfo}"], f"clean_v3.md stray placeholders: {c_ph}"
 
     c_blocks = extract_json_blocks(c_txt)
-    assert len(c_blocks) >= 4, f"Expected >= 4 json examples in clean_v3.md, got {len(c_blocks)}"
+    assert len(c_blocks) >= 6, f"Expected >= 6 json examples in clean_v3.md, got {len(c_blocks)}"
     for idx, blk in enumerate(c_blocks, 1):
         obj = json.loads(blk)
-        assert set(obj.keys()) == {"processed_text"}, f"clean_v3 example {idx} keys mismatch: {obj.keys()}"
+        assert set(obj.keys()) == {"thinkOut", "processed_text"}, f"clean_v3 example {idx} keys mismatch: {obj.keys()}"
+        assert list(obj.keys())[0] == "thinkOut", f"clean_v3 example {idx} must put thinkOut before processed_text"
+        assert len(obj["thinkOut"].strip()) > 0, f"clean_v3 example {idx} thinkOut empty"
         pt = obj["processed_text"]
         assert isinstance(pt, str) and "【子宫】" in pt, f"clean_v3 example {idx} invalid processed_text"
         for hdr in re.findall(r"【[^】]+】", pt):
@@ -109,12 +111,18 @@ def check_v3():
     assert g_ph == ["{templateInfo}", "{voiceInfo}"], f"generation_v3.md stray placeholders: {g_ph}"
 
     g_blocks = extract_json_blocks(g_txt)
-    assert len(g_blocks) >= 2, f"Expected >= 2 json examples in generation_v3.md, got {len(g_blocks)}"
+    assert len(g_blocks) >= 3, f"Expected >= 3 json examples in generation_v3.md, got {len(g_blocks)}"
     for idx, blk in enumerate(g_blocks, 1):
         obj = json.loads(blk)
         assert set(obj.keys()) == {"findings", "conclusion", "thinkOut"}, f"generation_v3 example {idx} keys mismatch"
         assert len(obj["thinkOut"]) <= 40, f"generation_v3 example {idx} thinkOut too long: {len(obj['thinkOut'])}"
+        assert obj["conclusion"].strip() != "", f"generation_v3 example {idx} must not leave conclusion empty"
         assert "外侧无回声" not in obj["findings"] and "大小mm" not in obj["findings"] and "公分" not in obj["findings"]
+        assert "【其他盆腔所见】" not in obj["findings"], f"generation_v3 example {idx} leaked 【其他盆腔所见】"
+        assert "子宫回声：质地" not in obj["findings"], f"generation_v3 example {idx} leaked invalid echo slot"
+        assert "【盆腔积液】：有" not in obj["findings"], f"generation_v3 example {idx} leaked 【盆腔积液】：有"
+        assert not re.search(r"卵巢[：:]\s*隐约见[：:]", obj["findings"]), f"generation_v3 example {idx} leaked double colon 隐约见"
+        assert not re.search(r"O-RADS[：:]\s*\d+\s+类", obj["conclusion"]), f"generation_v3 example {idx} has space in O-RADS"
 
     # Ensure zero myoma auto-linking rule crept into generation_v3.md
     assert "不因存在肌瘤而擅自改为" in g_txt, "generation_v3.md missing explicit anti-overfitting myoma guard"
@@ -127,6 +135,7 @@ def check_no_orads_period_nitpick():
         ROOT / "analyses/v2.0.1/run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md",
         ROOT / "analyses/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md",
         ROOT / "analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md",
+        ROOT / "analyses/v3.0.0/run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md",
     ]
     for t in targets:
         txt = t.read_text(encoding="utf-8")

@@ -1,7 +1,7 @@
 {
-  "manifest_version": "1.3.0",
+  "manifest_version": "1.4.0",
   "project": "gynecological-ultrasound-voice-pipeline",
-  "active_version": "3.0.0",
+  "active_version": "3.0.1",
   "drive_root_folder_id": "1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3",
   "git_repo_path": "/home/antigravity/p0nda/ultrasound-prompts",
   "interface_contracts": {
@@ -20,6 +20,9 @@
       ],
       "output_json_keys": [
         "processed_text"
+      ],
+      "auxiliary_keys": [
+        "thinkOut"
       ]
     },
     "generation": {
@@ -284,8 +287,8 @@
       ]
     },
     "3.0.0": {
-      "status": "active",
-      "immutable": false,
+      "status": "superseded_tagged",
+      "immutable": true,
       "git_tag": "v3.0.0",
       "intermediate_format": "lightweight_block_markdown ({\"processed_text\": \"【板块】...\"})",
       "released_at": "2026-12-13",
@@ -361,6 +364,43 @@
         "v3.0.0 (MAJOR 架构升级): 基于 13 份 DTT 解码与 356 例 GT 实证，放弃 Stage 1 35KB 稠密 JSON（76.2% 无用 null）与肌瘤过拟合联动。",
         "1) Stage 1 (v3/clean_v3.md, 16.7KB): 改为按解剖分块的轻量化结构文档（有什么写什么，省略未提及板块），彻底消除 Schema 盲区漏病灶，同时保留中文连读防复用切分、附件计数对账、未测卵巢显式标记（未测X卵巢）、口语估测标准化与严谨 ASR 词表（反单病例过拟合）。",
         "2) Stage 2 (v3/generation_v3.md, 11.6KB): 采用 3 选 1 基础底板（99%+ 常规通用底板；仅双子宫/窦卵泡时切换）+ 按所见特征精准叠加局部 DTT 片段（宫腔病灶插在内膜后IUD前、宫颈病灶跟宫颈长度后、肌瘤与切口位于子宫段尾、严格隔离未测卵巢与外侧篡改、阳性所见无结论互斥留空、取消肌瘤形态/回声联动）。"
+      ]
+    },
+    "3.0.1": {
+      "status": "active",
+      "immutable": false,
+      "git_tag": "v3.0.1",
+      "intermediate_format": "lightweight_block_markdown_with_thinkout ({\"thinkOut\":\"...\",\"processed_text\":\"【板块】...\"})",
+      "released_at": "2026-12-14",
+      "artifacts": {
+        "doc_spec": {
+          "path": "v3/doc_spec_v3.md",
+          "txt_mirror_path": "v3/doc_spec_v3.txt",
+          "bytes": 6608,
+          "chars": 3050,
+          "sha256": "a3c66ca086289484acecbadd0086f28d967bf38b07b90aa3ccb6c707a0175d51"
+        },
+        "clean": {
+          "path": "v3/clean_v3.md",
+          "txt_mirror_path": "v3/clean_v3.txt",
+          "bytes": 21475,
+          "chars": 9923,
+          "sha256": "c7958987ea1c6661464886236d21dde524eb7f739714cdf01b68b76467c8afc5"
+        },
+        "generation": {
+          "path": "v3/generation_v3.md",
+          "txt_mirror_path": "v3/generation_v3.txt",
+          "bytes": 14269,
+          "chars": 6531,
+          "sha256": "1306ab82f1cc03e7ba3b369c56452027c9ff309124001bbbbcbbd278e9125429"
+        }
+      },
+      "results": [],
+      "analyses": [],
+      "changelog": [
+        "v3.0.1 (围绕 run-5fadfea2 356例评测全面修复 Stage 1 漏槽/连读错切与 Stage 2 空结论/非标词表):",
+        "1) 协议与 Stage 1 (v3/doc_spec_v3.md + v3/clean_v3.md): 升级为高召回整合提炼（宁全勿漏，废除“无法确认宁可省略”），新增前置 thinkOut 草稿字段（先做 [数切] 中文分格与 [5项] 全篇核对、后输出 processed_text）；提炼合并 clean_v1 经356例验证的通用规则（宫颈全篇先扫防逆序跳槽、内膜X环有拆字、无标签单值队列与有环孤字、结论后补报回捞、单层分离与子宫三分、精准单径改口替换、跨问诊三径拼接、附件三径计数对账+多卵巢/多乱找怪音节兜底、卵泡2到50个左右拆解、同音热词表及碎片结论合并）并以规则+6正例+12负例呈现。",
+        "2) Stage 2 (v3/generation_v3.md): 引入 13 份 DTT + schema_v2.json 受控词表与槽位净化（禁子宫回声填质地/饱满、禁结论词回流所见、单径改写直径Xmm禁写大小Xmm、隐约见严格单冒号、严格子宫三径保序禁降序重排）；彻底禁泄【其他盆腔所见】等上游块名与【盆腔积液】：有；强制零空结论（严禁覆写子宫质地欠均等非空提示、无【超声提示】时正常写标准句、阳性按DTT词表保守归纳禁留空），统一（O-RADS：X类）无空格且去碎片断行，保留反肌瘤强联动防过拟合守卫。"
       ]
     }
   }
