@@ -1,7 +1,7 @@
 {
-  "manifest_version": "1.2.0",
+  "manifest_version": "1.3.0",
   "project": "gynecological-ultrasound-voice-pipeline",
-  "active_version": "2.2.0",
+  "active_version": "3.0.0",
   "drive_root_folder_id": "1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3",
   "git_repo_path": "/home/antigravity/p0nda/ultrasound-prompts",
   "interface_contracts": {
@@ -201,7 +201,7 @@
           "case_count": 356,
           "effect_diff_count": 203,
           "purpose": "v2.0.1 vs v1.0.0 356例纯事实效果差异明细（含203条效果不同条目、127例P0失误逐条溯源）",
-          "sha256": "f796431a3fc1aad91a511e7c587cb71fa89c3a61eaf6ca9701c76d4d1599b0bd",
+          "sha256": "fce4ea9e56ba1db82205b3371e2efd7ecb0b3156ef62c016cf51b03209c81032",
           "p0_affected_cases": 127
         }
       ],
@@ -246,8 +246,8 @@
       "analyses": []
     },
     "2.2.0": {
-      "status": "active",
-      "immutable": false,
+      "status": "archived_tagged",
+      "immutable": true,
       "git_tag": "v2.2.0",
       "intermediate_format": "structured_json_wrapped ({\"processed_text\": <schema_v2.json v2.2.0>})",
       "released_at": "2026-12-13",
@@ -281,6 +281,50 @@
         "1) schema_v2.json: 新增 adnexal_lesions[].sub_lesions、approx_size、size_qualifier、cesarean_scar.{location, doppler, adjacent_lesions}，并兼容 cervical_canal 与 inner_lesions 扩展字段。",
         "2) clean_v2.md: 恢复中文连读“按字数先切三组、逐字非复用、十几改幺”+11组防错切速查；恢复“附件三径计数对账+怪音节归对侧”；补全 category:cavity 强制提取与自包含 Schema 速查；严控 notes 白名单与口语公分标准化(已有mm丢弃，仅有估测转4~5cm)；恢复条件化 ASR 词典；补全无引导词结论与正常结论归一。",
         "3) generation_v2.md: 彻底隔离 {templateInfo} 干扰（ovary==null 严禁套写成卵巢、严禁篡改外侧、强制【附件】、禁大小mm与口语单位/结论词）；全途径统一默认前位；合入肌瘤联动；增加阳性所见与“未见明显异常”互斥守卫。"
+      ]
+    },
+    "3.0.0": {
+      "status": "active",
+      "immutable": false,
+      "git_tag": "v3.0.0",
+      "intermediate_format": "lightweight_block_markdown ({\"processed_text\": \"【板块】...\"})",
+      "released_at": "2026-12-13",
+      "artifacts": {
+        "doc_spec": {
+          "path": "v3/doc_spec_v3.md",
+          "txt_mirror_path": "v3/doc_spec_v3.txt",
+          "bytes": 5137,
+          "chars": 2371,
+          "sha256": "e2bebd0fdd76314f75a5cd26d36c439e7eef07292741efb1f6a7601db755f7d9"
+        },
+        "clean": {
+          "path": "v3/clean_v3.md",
+          "txt_mirror_path": "v3/clean_v3.txt",
+          "bytes": 16704,
+          "chars": 7452,
+          "sha256": "4799d18fa69587e7bbc8d972265bf102f3b415d6ece99ae8d7557728cd95b445"
+        },
+        "generation": {
+          "path": "v3/generation_v3.md",
+          "txt_mirror_path": "v3/generation_v3.txt",
+          "bytes": 11561,
+          "chars": 5187,
+          "sha256": "9206263356e1494d1d520e6cb421af1d2fbe92f7fc21194b39a98b699c0a2d48"
+        }
+      },
+      "results": [],
+      "analyses": [
+        {
+          "run_id": "dtt-13-and-356gt",
+          "path": "analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md",
+          "created_at": "2026-12-13",
+          "summary": "解码全部13份院内.dtt模板与356例GT报告：证实仅3份完整底板+10份无子宫段局部片段，13.5%(48例)存在2~3病种共存，肌瘤默认仍为规则(89.7%)/欠均匀(83.8%)，确立v3「轻量分块文档 + 底板按需叠加片段」架构。"
+        }
+      ],
+      "changelog": [
+        "v3.0.0 (MAJOR 架构升级): 基于 13 份 DTT 解码与 356 例 GT 实证，放弃 Stage 1 35KB 稠密 JSON（76.2% 无用 null）与肌瘤过拟合联动。",
+        "1) Stage 1 (v3/clean_v3.md, 16.7KB): 改为按解剖分块的轻量化结构文档（有什么写什么，省略未提及板块），彻底消除 Schema 盲区漏病灶，同时保留中文连读防复用切分、附件计数对账、未测卵巢显式标记（未测X卵巢）、口语估测标准化与严谨 ASR 词表（反单病例过拟合）。",
+        "2) Stage 2 (v3/generation_v3.md, 11.6KB): 采用 3 选 1 基础底板（99%+ 常规通用底板；仅双子宫/窦卵泡时切换）+ 按所见特征精准叠加局部 DTT 片段（宫腔病灶插在内膜后IUD前、宫颈病灶跟宫颈长度后、肌瘤与切口位于子宫段尾、严格隔离未测卵巢与外侧篡改、阳性所见无结论互斥留空、取消肌瘤形态/回声联动）。"
       ]
     }
   }
