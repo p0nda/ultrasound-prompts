@@ -312,13 +312,49 @@
           "sha256": "9206263356e1494d1d520e6cb421af1d2fbe92f7fc21194b39a98b699c0a2d48"
         }
       },
-      "results": [],
+      "results": [
+        {
+          "run_id": "run-5fadfea2",
+          "path": "results/v3.0.0/run-5fadfea2_v3.0.0_prod-batch_356cases.xlsx",
+          "original_name": "语音直跑汇总-run-5fadfea2.xlsx",
+          "case_count": 356,
+          "valid_case_count": 328,
+          "http_500_cases": "329-356 (28 cases)",
+          "purpose": "v3.0.0 生产直跑 356 例汇总（有效执行 328 例 序号 1–328；尾部 28 例 序号 329–356 为接口 HTTP 500 故障）",
+          "sha256": "5860e27934c258847721c7f091a68f14e9d90db389581df54eaa0584f6322933"
+        },
+        {
+          "run_id": "run-5fadfea2-vs-f4677e31",
+          "path": "results/v3.0.0/run-5fadfea2-vs-f4677e31_v3.0.0_vs_v1.0.0_effect_diff_356cases.xlsx",
+          "case_count": 356,
+          "effect_diff_count": 201,
+          "p0_affected_cases": 131,
+          "purpose": "v3.0.0 vs v1.0.0 356例纯事实效果差异明细（含201条效果不同条目、131例P0失误逐条溯源）",
+          "sha256": "ddc6ec1bbfb4b69c702a73e2f32150baf300336b3576a895f3c870738d1d0a3c"
+        },
+        {
+          "run_id": "run-5fadfea2-vs-5d4549ae",
+          "path": "results/v3.0.0/run-5fadfea2-vs-5d4549ae_v3.0.0_vs_v2.0.1_effect_diff_356cases.xlsx",
+          "case_count": 356,
+          "effect_diff_count": 233,
+          "p0_affected_cases": 131,
+          "purpose": "v3.0.0 vs v2.0.1 356例纯事实效果差异明细（含233条效果不同条目、131例P0失误逐条溯源）",
+          "sha256": "97c6baa21c0997803ceaec3874a937ab27c1f50465b974b450fc59eca5c93401"
+        }
+      ],
       "analyses": [
         {
           "run_id": "dtt-13-and-356gt",
           "path": "analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md",
           "created_at": "2026-12-13",
           "summary": "解码全部13份院内.dtt模板与356例GT报告：证实仅3份完整底板+10份无子宫段局部片段，13.5%(48例)存在2~3病种共存，肌瘤默认仍为规则(89.7%)/欠均匀(83.8%)，确立v3「轻量分块文档 + 底板按需叠加片段」架构。"
+        },
+        {
+          "run_id": "run-5fadfea2",
+          "path": "analyses/v3.0.0/run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md",
+          "created_at": "2026-12-14",
+          "summary": "v3.0.0 356例生产直跑深度对比（328例有效同源+356全量）：全面碾压v2.0.1（30.5% vs 25.3%，Prompt可控P0 126→99，Stage 1体积-93.7%）；对v1.0.0 Prompt可控P0几乎打平（99 vs 97），惜败主因为Stage 2空结论规则导致29例缺【超声提示】（23 P0 + 6 P1），并定位5项v3.0.1精准修复点。",
+          "sha256": "d64bf6d303ba51a6562f6b0b29c54aab4a90d8ae6f01e74d4ffdcfb59e005326"
         }
       ],
       "changelog": [

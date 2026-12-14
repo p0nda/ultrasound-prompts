@@ -128,7 +128,7 @@ def extract_iud(t: str):
 
 def extract_ovary(t: str, side: str):
     m = re.search(
-        rf"{side}卵巢(?:隐约见)?[：:]\s*(?:大小\s*)?(\d+(?:\.\d+)?)\s*[*×xX]\s*(\d+(?:\.\d+)?)(?:\s*[*×xX]\s*(\d+(?:\.\d+)?))?\s*mm",
+        rf"{side}卵巢(?:[：:,，\s]*(?:隐约见|边界欠清|边界不清|显示欠清))?[：:]?\s*(?:大小约?\s*)?(\d+(?:\.\d+)?)\s*[*×xX]\s*(\d+(?:\.\d+)?)(?:\s*[*×xX]\s*(\d+(?:\.\d+)?))?\s*mm",
         t,
     )
     if m:
@@ -456,7 +456,13 @@ def evaluate_report(gen_text: str, formal_text: str, raw_text: str):
     elif fo_r and go_r and go_r != fo_r:
         defects.append(("P1", "O-RADS分级不符", f"生成{go_r} vs GT{fo_r}", "T2-Harness校验+Prompt协同", "Prompt/医生手改"))
 
-    if not is_normal_concl(fc) and is_normal_concl(gc) and not any(d[1] == "所见结论临床矛盾" for d in defects):
+    if not gc.strip() and fc.strip():
+        if is_normal_concl(fc):
+            defects.append(("P1", "正常结论完全缺失(空结论)", f"GT正常，生成缺失【超声提示】", "T2-Harness校验+Prompt协同", "Prompt正常病例补全标准句"))
+        else:
+            tier_tag = "T3-ASR原文缺失(非Prompt问题)" if raw_lacks_target(raw, "漏报阳性结论") else "T2-Harness校验+Prompt协同"
+            defects.append(("P0", "阳性结论完全缺失(空结论)", f"GT=\"{fc[:30]}\"，生成缺失【超声提示】", tier_tag, "Prompt禁止阳性病例留空结论"))
+    elif not is_normal_concl(fc) and is_normal_concl(gc) and not any(d[1] == "所见结论临床矛盾" for d in defects):
         tier_tag = "T3-ASR原文缺失(非Prompt问题)" if raw_lacks_target(raw, "漏报阳性结论") else "T2-Harness校验+Prompt协同"
         defects.append(("P0", "漏报阳性结论", f"GT=\"{fc[:30]}\"，生成报正常", tier_tag, "Prompt口语结论提取+所见校验"))
     elif is_normal_concl(fc) and not is_normal_concl(gc):
