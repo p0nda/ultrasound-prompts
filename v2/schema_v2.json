@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "ultrasound-gyn-clean-v2.0.1.schema.json",
-  "title": "Gynecological Ultrasound Structured Findings (v2.0.1)",
-  "description": "结构化中间表示 Schema，字段与枚举严格对齐 audio/dtt template 下的 13 份院内 DTT 模板。外层保留 processed_text 键以兼容既有算法/开发交互协议，内部为结构化 JSON 对象；未口述字段填 null 或省略，严禁脑补默认值。",
+  "$id": "ultrasound-gyn-clean-v2.2.0.schema.json",
+  "title": "Gynecological Ultrasound Structured Findings (v2.2.0)",
+  "description": "结构化中间表示 Schema（v2.2.0），字段与枚举严格对齐 audio/dtt template 下的 13 份院内 DTT 模板，向后兼容 2.0.0/2.0.1/2.1.0。外层保留 processed_text 键以兼容既有算法/开发交互协议，未口述字段填 null 或空数组，严禁脑补默认值。",
   "type": "object",
   "required": [
     "processed_text"
@@ -30,7 +30,13 @@
       "properties": {
         "schema_version": {
           "type": "string",
-          "const": "2.0.1"
+          "enum": [
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.2.0"
+          ],
+          "description": "协议版本号，v2.2.0 固定输出 \"2.2.0\"，同时向后兼容 2.0.x 与 2.1.0。"
         },
         "exam_route": {
           "type": [
@@ -431,6 +437,61 @@
                 "string",
                 "null"
               ]
+            },
+            "location": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "完整切口部位名（如：子宫前壁下段剖宫产切口处）。"
+            },
+            "doppler": {
+              "$ref": "#/$defs/doppler"
+            },
+            "adjacent_lesions": {
+              "type": "array",
+              "description": "紧贴剖宫产切口旁的伴随病灶（如：紧贴外侧无回声，禁止放入 other_pelvic_findings）。",
+              "items": {
+                "type": "object",
+                "required": [
+                  "relation",
+                  "echo"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "relation": {
+                    "type": "string",
+                    "description": "如：紧贴外侧、切口旁"
+                  },
+                  "echo": {
+                    "type": "string"
+                  },
+                  "size_mm": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "diameter_mm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "doppler": {
+                    "$ref": "#/$defs/doppler"
+                  },
+                  "notes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
             }
           }
         },
@@ -452,6 +513,7 @@
                   "myometrium",
                   "cavity",
                   "cervix",
+                  "cervical_canal",
                   "multiple_nodules"
                 ]
               },
@@ -505,6 +567,20 @@
                   "null"
                 ],
                 "description": "边界、靠近宫腔、压迫宫腔、累及子宫下段、内见数枚小无回声等补充。"
+              },
+              "size_qualifier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "多发结节的尺寸限定词（如：最大、较大）；原文出现时必须填写，严禁丢失。"
+              },
+              "approx_size": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "仅当该病灶完全无mm实测、仅有医生估测时填写规范格式（如：4~5cm、4.5cm、约2cm）；严禁填口语“四五公分”或重复已有mm测值。"
               }
             }
           }
@@ -879,6 +955,28 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "approx_size": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "仅当该内部病灶完全无mm实测、仅有医生估测时填写规范格式（如：4~5cm、4.5cm、约2cm）；严禁填口语“公分”。"
+                  },
+                  "boundary": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "边界描述（如：边界不清、边界欠清）。"
+                  },
+                  "surrounding_ovary": {
+                    "type": [
+                      "boolean",
+                      "string",
+                      "null"
+                    ],
+                    "description": "是否提及周边见卵巢组织。"
                   }
                 }
               }
@@ -965,6 +1063,65 @@
                   "string",
                   "null"
                 ]
+              },
+              "sub_lesions": {
+                "type": "array",
+                "description": "独立侧别病灶内部/表面/内侧/外侧的子病灶（如：内见中等回声25*26*17mm、其内侧见不规则无回声44*40*18mm、其表面见不规则回声24*22*12mm）。",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "relation",
+                    "echo"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "relation": {
+                      "type": "string",
+                      "description": "如：内、内见、其内侧、其表面、表面"
+                    },
+                    "echo": {
+                      "type": "string",
+                      "description": "逐字保留回声名（如：中等回声、不规则无回声、乳头样突起），严禁填结论词。"
+                    },
+                    "size_mm": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "diameter_mm": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "count_desc": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "doppler": {
+                      "$ref": "#/$defs/doppler"
+                    },
+                    "notes": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "approx_size": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "仅当该病灶完全无mm实测、仅有医生估测时填写规范格式（如：4~5cm、4.5cm、约2cm）；严禁填口语“四五公分”或重复已有mm测值。"
               }
             }
           }
