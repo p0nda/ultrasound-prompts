@@ -1,20 +1,42 @@
 {
-  "manifest_version": "1.1.0",
+  "manifest_version": "1.2.0",
   "project": "gynecological-ultrasound-voice-pipeline",
-  "active_version": "2.0.1",
+  "active_version": "2.2.0",
   "drive_root_folder_id": "1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3",
   "git_repo_path": "/home/antigravity/p0nda/ultrasound-prompts",
   "interface_contracts": {
     "clean": {
-      "section_headers": ["##任务要求", "##任务说明", "##输出格式"],
-      "input_placeholders": ["{voiceInfo}"],
-      "input_tags": ["<原始口述>", "</原始口述>"],
-      "output_json_keys": ["processed_text"]
+      "section_headers": [
+        "##任务要求",
+        "##任务说明",
+        "##输出格式"
+      ],
+      "input_placeholders": [
+        "{voiceInfo}"
+      ],
+      "input_tags": [
+        "<原始口述>",
+        "</原始口述>"
+      ],
+      "output_json_keys": [
+        "processed_text"
+      ]
     },
     "generation": {
-      "section_headers": ["##任务要求", "##任务说明", "##输出格式"],
-      "input_placeholders": ["{templateInfo}", "{voiceInfo}"],
-      "output_json_keys": ["findings", "conclusion", "thinkOut"]
+      "section_headers": [
+        "##任务要求",
+        "##任务说明",
+        "##输出格式"
+      ],
+      "input_placeholders": [
+        "{templateInfo}",
+        "{voiceInfo}"
+      ],
+      "output_json_keys": [
+        "findings",
+        "conclusion",
+        "thinkOut"
+      ]
     }
   },
   "versioning_policy": {
@@ -24,7 +46,8 @@
     "in_place_iteration_rule": "同一主版本内的 MINOR/PATCH 修改（如 v2.0.0 -> v2.0.1）不新建 Prompt 文件，直接在 v2/* 原地编辑，更新本 manifest 的版本/sha256/changelog，并通过 Git commit + tag 记录历史快照。",
     "txt_mirror_rule": "每次生成或更新 Prompt/Schema 文件时，必须同步生成内容完全一致的 .txt 镜像（clean_v2.txt、generation_v2.txt、schema_v2.txt）。",
     "result_naming_rule": "所有跑批/评测结果文件统一归档至 results/v<MAJOR.MINOR.PATCH>/，文件名必须包含 run_id、版本号、实际用途与样本数：run-<run_id>_v<version>_<purpose>_<N>cases.<ext>。",
-    "analysis_naming_rule": "所有问题分析与对比报告统一归档至 analyses/v<MAJOR.MINOR.PATCH>/，文件名必须包含 run_id、版本号、分析主题与样本数：run-<run_id>_v<version>_<topic>_<N>cases.md。"
+    "analysis_naming_rule": "所有问题分析与对比报告统一归档至 analyses/v<MAJOR.MINOR.PATCH>/，文件名必须包含 run_id、版本号、分析主题与样本数：run-<run_id>_v<version>_<topic>_<N>cases.md。",
+    "evaluation_standard": "所有对比评测以临床事实、数值完整性、病灶零丢失与规范表达为准，不计较不影响事实的标点/空格风格差异。"
   },
   "reference_assets": {
     "dtt_templates_folder": {
@@ -128,8 +151,8 @@
       ]
     },
     "2.0.1": {
-      "status": "active",
-      "immutable": false,
+      "status": "superseded_tagged",
+      "immutable": true,
       "git_tag": "v2.0.1",
       "intermediate_format": "structured_json_wrapped ({\"processed_text\": <schema_v2.json>})",
       "drive_folder_id": "1Sal2vAM3WbSBJVtfR8kWn3VdLYHuENpp",
@@ -176,9 +199,10 @@
           "run_id": "run-5d4549ae-vs-f4677e31",
           "path": "results/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx",
           "case_count": 356,
-          "effect_diff_count": 173,
-          "purpose": "v2.0.1 vs v1.0.0 356例生成效果差异明细表（仅列173条效果不同条目、胜出判定、缺陷差值与Harness可解决性量化）",
-          "sha256": "89e761631edde150e7abe5b9bae7a22118ae9e7840214820b40f14050b0a9abe"
+          "effect_diff_count": 203,
+          "purpose": "v2.0.1 vs v1.0.0 356例纯事实效果差异明细（含203条效果不同条目、127例P0失误逐条溯源）",
+          "sha256": "f796431a3fc1aad91a511e7c587cb71fa89c3a61eaf6ca9701c76d4d1599b0bd",
+          "p0_affected_cases": 127
         }
       ],
       "analyses": [
@@ -192,7 +216,7 @@
           "run_id": "run-5d4549ae-vs-f4677e31",
           "path": "analyses/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md",
           "created_at": "2026-12-13",
-          "summary": "v2.0.1 vs v1.0.0 356例同源效果对比与Harness可解决性量化：裸跑v1.0.0胜98例 vs v2.0.1胜70例；v2.0.1共436项缺陷中109项(25.0%，含40.3% P0)可100%用确定性Harness清零，接入后可大幅反超v1.0.0。"
+          "summary": "v2.0.1 vs v1.0.0 356例纯事实效果对比（剔除标点风格差异）：v1.0.0胜123例(34.6%) vs v2.0.1胜71例(19.9%)，定位v2.0.1重大P0失血点并给出纯Prompt根治方案(v2.2.0)。"
         }
       ],
       "changelog": [
@@ -220,6 +244,44 @@
         }
       ],
       "analyses": []
+    },
+    "2.2.0": {
+      "status": "active",
+      "immutable": false,
+      "git_tag": "v2.2.0",
+      "intermediate_format": "structured_json_wrapped ({\"processed_text\": <schema_v2.json v2.2.0>})",
+      "released_at": "2026-12-13",
+      "artifacts": {
+        "schema": {
+          "path": "v2/schema_v2.json",
+          "txt_mirror_path": "v2/schema_v2.txt",
+          "bytes": 35545,
+          "chars": 30992,
+          "sha256": "7b52b495edbba4223ef03c81649f659c6d9d7c06ddfaf7f9c61b22b7710de14d"
+        },
+        "clean": {
+          "path": "v2/clean_v2.md",
+          "txt_mirror_path": "v2/clean_v2.txt",
+          "bytes": 36872,
+          "chars": 23897,
+          "sha256": "8f856aa977754dbccc3360e9598a521a795e29bc75e73d18280b195ed3d96851"
+        },
+        "generation": {
+          "path": "v2/generation_v2.md",
+          "txt_mirror_path": "v2/generation_v2.txt",
+          "bytes": 12263,
+          "chars": 6425,
+          "sha256": "ad9b25ca04359c12c404a05f4653aac178c5d1978788022234837a44cb16be27"
+        }
+      },
+      "results": [],
+      "analyses": [],
+      "changelog": [
+        "v2.2.0 (纯 Prompt 胜过 v1.0.0 目标升级): 基于 356 例 v2.0.1 vs v1.0.0 纯事实对比逐项闭环修复——",
+        "1) schema_v2.json: 新增 adnexal_lesions[].sub_lesions、approx_size、size_qualifier、cesarean_scar.{location, doppler, adjacent_lesions}，并兼容 cervical_canal 与 inner_lesions 扩展字段。",
+        "2) clean_v2.md: 恢复中文连读“按字数先切三组、逐字非复用、十几改幺”+11组防错切速查；恢复“附件三径计数对账+怪音节归对侧”；补全 category:cavity 强制提取与自包含 Schema 速查；严控 notes 白名单与口语公分标准化(已有mm丢弃，仅有估测转4~5cm)；恢复条件化 ASR 词典；补全无引导词结论与正常结论归一。",
+        "3) generation_v2.md: 彻底隔离 {templateInfo} 干扰（ovary==null 严禁套写成卵巢、严禁篡改外侧、强制【附件】、禁大小mm与口语单位/结论词）；全途径统一默认前位；合入肌瘤联动；增加阳性所见与“未见明显异常”互斥守卫。"
+      ]
     }
   }
 }
