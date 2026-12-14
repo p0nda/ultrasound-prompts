@@ -37,9 +37,9 @@ ultrasound-prompts/
 
 | 版本 | 状态 | Git Tag | Prompt 位置 | 关联结果文件 | 关联分析报告 |
 |---|---|---|---|---|---|
-| `v1.0.0` | legacy_frozen | — | Drive `audio/primary/`（只读） | [`run-91d8a41d_v1.0.0_baseline_14cases.xlsx`](results/v1.0.0/run-91d8a41d_v1.0.0_baseline_14cases.xlsx) | — |
+| `v1.0.0` | legacy_frozen | — | Drive `audio/primary/`（只读） | [`run-91d8a41d_v1.0.0_baseline_14cases.xlsx`](results/v1.0.0/run-91d8a41d_v1.0.0_baseline_14cases.xlsx)<br>[`run-f4677e31_v1.0.0_prod-batch_356cases.xlsx`](results/v1.0.0/run-f4677e31_v1.0.0_prod-batch_356cases.xlsx) | — |
 | `v2.0.0` | superseded | `v2.0.0` | `git checkout v2.0.0 -- v2/` | [`run-91d8a41d_v2.0.0_vs_v1.0.0_eval_14cases.xlsx`](results/v2.0.0/run-91d8a41d_v2.0.0_vs_v1.0.0_eval_14cases.xlsx) | 内嵌于评测表 Sheet 2 |
-| `v2.0.1` | **active** | `v2.0.1` | `v2/`（当前工作树） | [`run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx`](results/v2.0.1/run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx) | [`run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md`](analyses/v2.0.1/run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md) |
+| `v2.0.1` | **active** | `v2.0.1` | `v2/`（当前工作树） | [`run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx`](results/v2.0.1/run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx)<br>[`run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx) | [`run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md`](analyses/v2.0.1/run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md)<br>[`run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md`](analyses/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md) |
 | `v2.1.0` | eval_archived | — | 待同步（仅评测表已归档） | [`run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx`](results/v2.1.0/run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx) | 内嵌于评测表 Sheet 2 |
 
 > 原始文件（`clean.md`、`generation.md`、`语音直跑汇总-run-91d8a41d.xlsx`、`dtt template/`）在 Google Drive 中保持原样、不做任何修改，在 `manifest.json` 中登记为 `v1.0.0`（legacy / immutable）。

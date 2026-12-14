@@ -70,6 +70,14 @@
           "case_count": 14,
           "purpose": "v1.0.0 基线语音直跑样本与正式报告",
           "sha256": "28f964f4f0400d939d76acdb48add1e8c17702811af72db811e09394e2c93b94"
+        },
+        {
+          "run_id": "run-f4677e31",
+          "path": "results/v1.0.0/run-f4677e31_v1.0.0_prod-batch_356cases.xlsx",
+          "original_name": "语音直跑汇总-run-f4677e31.xlsx",
+          "case_count": 356,
+          "purpose": "v1.0.0 生产直跑 356 例基线汇总（与 run-5d4549ae 完全 1-to-1 同源对齐）",
+          "sha256": "e63bb72001acbdf95bb5125c2840731fbf4f213c0b7b6f63d4c10ab5fc146601"
         }
       ],
       "analyses": [],
@@ -163,6 +171,14 @@
           "case_count": 356,
           "purpose": "v2.0.1 生产直跑 356 例汇总（含原始语音、Stage 1 JSON、Stage 2 生成报告、正式报告）",
           "sha256": "f7b5b333948c22f4256adfb5d9ee01879b42b8e03a3c77f21daf77d0b71e26df"
+        },
+        {
+          "run_id": "run-5d4549ae-vs-f4677e31",
+          "path": "results/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx",
+          "case_count": 356,
+          "effect_diff_count": 173,
+          "purpose": "v2.0.1 vs v1.0.0 356例生成效果差异明细表（仅列173条效果不同条目、胜出判定、缺陷差值与Harness可解决性量化）",
+          "sha256": "89e761631edde150e7abe5b9bae7a22118ae9e7840214820b40f14050b0a9abe"
         }
       ],
       "analyses": [
@@ -171,6 +187,12 @@
           "path": "analyses/v2.0.1/run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md",
           "created_at": "2026-12-13",
           "summary": "v2.0.1 356 例生产直跑独立分析：定位中文连读复用错切（36处卵巢偏差）、阳性所见-正常结论临床矛盾（12例）、非阴道途径漏默认前位（10例）、ASR同音漏配（18+例）及外部手改因素。"
+        },
+        {
+          "run_id": "run-5d4549ae-vs-f4677e31",
+          "path": "analyses/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md",
+          "created_at": "2026-12-13",
+          "summary": "v2.0.1 vs v1.0.0 356例同源效果对比与Harness可解决性量化：裸跑v1.0.0胜98例 vs v2.0.1胜70例；v2.0.1共436项缺陷中109项(25.0%，含40.3% P0)可100%用确定性Harness清零，接入后可大幅反超v1.0.0。"
         }
       ],
       "changelog": [
