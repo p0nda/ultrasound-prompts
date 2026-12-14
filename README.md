@@ -2,17 +2,17 @@
 
 ## 版本与资产管理规范（SemVer 2.0.0）
 
-本项目遵循语义化版本号 `MAJOR.MINOR.PATCH`，并对 **Prompt / Schema、跑批结果（Results）、问题分析（Analyses）** 实施统一的版本归档与命名规范：
+本项目遵循语义化版本号 `MAJOR.MINOR.PATCH`，并对 **Prompt / 协议规范、跑批结果（Results）、问题分析（Analyses）** 实施统一的版本归档与命名规范：
 
-- **Prompt / Schema 迭代规则**：
-  - **MAJOR（主版本升级，如 `v1` → `v2`）**：破坏性变更（例如中间协议由开放文本切换为结构化 JSON `schema_v2.json`）。**新建版本目录与文件**（如 `v2/clean_v2.md`），旧版本文件永久冻结不修改。
-  - **MINOR / PATCH（同主版本内迭代，如 `v2.0.1` → `v2.2.0`）**：规则强化、向后兼容 Schema 扩展、正负例增补。**不新建 Prompt 文件，直接在 `v2/*` 原地编辑**，同步更新 `.txt` 镜像与 `manifest.json`，并通过 **Git commit + tag**（`v2.0.0`、`v2.0.1`、`v2.2.0`）留存不可变历史快照。
+- **Prompt / 协议迭代规则**：
+  - **MAJOR（主版本升级，如 `v2` → `v3`）**：中间协议变更（例如由重型 JSON `schema_v2.json` 切换为轻量解剖分块文档 `doc_spec_v3.md`）。**新建版本目录 `v3/`**，旧版本 `v2/` 永久冻结不修改。
+  - **MINOR / PATCH（同主版本内迭代，如 `v3.0.0` → `v3.0.1`）**：规则强化、正负例增补。**不新建 Prompt 文件，直接在当前主版本目录内原地编辑**，同步更新 `.txt` 镜像与 `manifest.json`，并通过 **Git commit + tag** 留存不可变历史快照。
 - **结果文件命名规范（`results/v<版本>/`）**：
   - 统一格式：`run-<run_id>_v<version>_<purpose>_<N>cases.<ext>`
   - 示例：`run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx`
 - **分析报告命名规范（`analyses/v<版本>/`）**：
-  - 统一格式：`run-<run_id>_v<version>_<topic>_<N>cases.md`
-- **评测口径**：[`scripts/evaluate_batch.py`](scripts/evaluate_batch.py) 仅评估真实临床事实、数值完整性、病灶零丢失与规范表述，不计较不影响事实的标点/空格风格差异。
+  - 统一格式：`run-<run_id>_v<version>_<topic>_<N>cases.md` 或专题命名
+- **评测口径**：[`scripts/evaluate_batch.py`](scripts/evaluate_batch.py) 仅评估真实临床事实、数值完整性、病灶零丢失与规范表述，不计较不影响事实的标点/空格风格差异，并区分 `Prompt可控缺陷` 与 `ASR原文缺失`。
 
 ## 目录结构
 
@@ -21,12 +21,16 @@ ultrasound-prompts/
 ├── manifest.json                                                # 全版本清单（Prompt / Results / Analyses 索引与 SHA-256）
 ├── README.md                                                    # 版本规范、命名约定与版本矩阵
 ├── scripts/
-│   ├── evaluate_batch.py                                        # 356 例纯事实对比评测与 Excel 生成脚本
-│   └── validate_prompts.py                                      # Schema、接口契约、.txt 镜像与向后兼容校验脚本
-├── v2/                                                          # 当前活跃主版本 Prompt（工作树为 v2.2.0，含 .txt 镜像）
-│   ├── schema_v2.json / schema_v2.txt                           # 结构化 JSON Schema (v2.2.0)
-│   ├── clean_v2.md / clean_v2.txt                               # Stage 1 Clean Prompt (v2.2.0)
-│   └── generation_v2.md / generation_v2.txt                     # Stage 2 Generation Prompt (v2.2.0)
+│   ├── evaluate_batch.py                                        # 356 例纯事实对比评测（含ASR缺失归因）与 Excel 生成脚本
+│   └── validate_prompts.py                                      # v2/v3 接口契约、.txt 镜像、示例与兼容性校验脚本
+├── v3/                                                          # 当前活跃主版本（v3.0.0：轻量分块文档 + 底板按需叠加）
+│   ├── doc_spec_v3.md / doc_spec_v3.txt                         # 轻量解剖分块中间文档规范
+│   ├── clean_v3.md / clean_v3.txt                               # Stage 1 Clean Prompt（16.7 KB，有什么写什么）
+│   └── generation_v3.md / generation_v3.txt                     # Stage 2 Generation Prompt（11.6 KB，3底板+局部片段叠加）
+├── v2/                                                          # 已归档主版本（v2.2.0 冻结快照）
+│   ├── schema_v2.json / schema_v2.txt
+│   ├── clean_v2.md / clean_v2.txt
+│   └── generation_v2.md / generation_v2.txt
 ├── results/                                                     # 按版本归档的跑批与评测结果
 │   ├── v1.0.0/run-91d8a41d_v1.0.0_baseline_14cases.xlsx
 │   ├── v1.0.0/run-f4677e31_v1.0.0_prod-batch_356cases.xlsx
@@ -34,10 +38,12 @@ ultrasound-prompts/
 │   ├── v2.0.1/run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx
 │   ├── v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx
 │   └── v2.1.0/run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx
-└── analyses/                                                    # 按版本归档的独立诊断与对比分析报告
-    └── v2.0.1/
-        ├── run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md
-        └── run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md
+└── analyses/                                                    # 按版本归档的诊断、架构分析与对比报告
+    ├── v2.0.1/
+    │   ├── run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md
+    │   └── run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md
+    └── v3.0.0/
+        └── dtt_and_356gt_template_strategy_analysis.md
 ```
 
 ## 版本资产矩阵
@@ -48,18 +54,19 @@ ultrasound-prompts/
 | `v2.0.0` | superseded | `v2.0.0` | `git checkout v2.0.0 -- v2/` | [`run-91d8a41d_v2.0.0_vs_v1.0.0_eval_14cases.xlsx`](results/v2.0.0/run-91d8a41d_v2.0.0_vs_v1.0.0_eval_14cases.xlsx) | 内嵌于评测表 Sheet 2 |
 | `v2.0.1` | superseded | `v2.0.1` | `git checkout v2.0.1 -- v2/` | [`run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx`](results/v2.0.1/run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx)<br>[`run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_effect_diff_356cases.xlsx) | [`run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md`](analyses/v2.0.1/run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md)<br>[`run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md`](analyses/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md) |
 | `v2.1.0` | eval_archived | — | Drive `AG-Backend` 仅评测表 | [`run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx`](results/v2.1.0/run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx) | 内嵌于评测表 Sheet 2 |
-| `v2.2.0` | **active** | `v2.2.0` | `v2/`（当前工作树） | 待用户在 356 例跑批验证 | 本版本纯 Prompt 修复 P0 测值缺失与模板误导问题 |
+| `v2.2.0` | archived | `v2.2.0` | `v2/`（已冻结） | — | — |
+| `v3.0.0` | **active** | `v3.0.0` | `v3/`（当前工作树） | 待用户在 356 例跑批验证 | [`dtt_and_356gt_template_strategy_analysis.md`](analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md) |
 
 ## 常用校验与对比命令
 
 ```bash
-# 1. 校验 v2.2.0 Schema、Prompt 契约、.txt 镜像与历史兼容性
+# 1. 校验 v2/ 与 v3/ 全部 Prompt 契约、.txt 镜像与示例合法性
 python3 scripts/validate_prompts.py
 
-# 2. 对任意跑批结果与 v1.0.0 基线执行纯事实对比并生成差异 Excel
+# 2. 对跑批结果与 v1.0.0 基线执行纯事实对比（含 ASR 原文缺失归因）并生成差异 Excel
 python3 scripts/evaluate_batch.py \
   --baseline results/v1.0.0/run-f4677e31_v1.0.0_prod-batch_356cases.xlsx \
-  --candidate <新版本跑批.xlsx> \
+  --candidate <v3.0.0跑批.xlsx> \
   --out-xlsx <输出对比.xlsx> \
-  --baseline-label v1.0.0 --candidate-label v2.2.0
+  --baseline-label v1.0.0 --candidate-label v3.0.0
 ```

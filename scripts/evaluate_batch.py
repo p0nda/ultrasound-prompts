@@ -201,6 +201,24 @@ def close_3d_match(target: tuple, pool: list, tol: float = 2.0) -> bool:
     return False
 
 
+def raw_lacks_target(raw_text: str, category: str) -> bool:
+    """Heuristic check: returns True when raw ASR transcript clearly lacks the info in GT (not Prompt fault)."""
+    r = str(raw_text or "")
+    if len(r.strip()) < 20 or "插入常规模板" in r:
+        return True
+    if category == "内膜数值缺失":
+        return not re.search(r"(?:内膜|单层)[^\d一二三四五六七八九十两]{0,8}[\d一二三四五六七八九十两]", r)
+    if category == "IUD有无相反":
+        return not re.search(r"环|节育|IUD|曼月乐", r, re.I)
+    if category == "肌层病灶遗漏":
+        return not re.search(r"肌层|肌瘤|突起|前壁|后壁|侧壁|宫底", r)
+    if category == "宫腔病灶遗漏":
+        return not re.search(r"宫腔[^\n]{0,8}回声|中等回声|中高回声|中低回声|强回声|占位", r)
+    if category == "漏报阳性结论":
+        return not re.search(r"提示|结论|诊断|写个|写了就好了|正常|未见", r)
+    return False
+
+
 def evaluate_report(gen_text: str, formal_text: str, raw_text: str):
     """Return list of (severity, category, detail, harness_tier, harness_mech)."""
     defects = []
@@ -302,12 +320,14 @@ def evaluate_report(gen_text: str, formal_text: str, raw_text: str):
     # P0 Cavity lesion omission
     if re.search(r"宫腔(?:内|下段|上段|中下段)[^。\n]{0,12}回声", ff):
         if not re.search(r"宫腔(?:内|下段|上段|中下段)[^。\n]{0,18}回声", gf):
-            defects.append(("P0", "宫腔病灶遗漏", "GT含宫腔内/下段/中下段回声病灶，生成所见遗漏", "T2-Harness校验+Prompt协同", "H-Audit:宫腔病灶覆写审计"))
+            tier_tag = "T3-ASR原文缺失(非Prompt问题)" if raw_lacks_target(raw, "宫腔病灶遗漏") else "T2-Harness校验+Prompt协同"
+            defects.append(("P0", "宫腔病灶遗漏", "GT含宫腔内/下段/中下段回声病灶，生成所见遗漏", tier_tag, "H-Audit:宫腔病灶覆写审计"))
 
     # P0 Myometrium / scar / other uterine lesion 3D or diameter omission
     if re.search(r"(?:前壁|后壁|侧壁|宫底|余肌层)[^。\n]{0,10}(?:肌层|突起|浆膜)[^。\n]{0,10}回声", ff):
         if not re.search(r"(?:前壁|后壁|侧壁|宫底|余肌层|肌层)[^。\n]{0,18}回声", gf):
-            defects.append(("P0", "肌层病灶遗漏", "GT含肌层回声病灶，生成所见遗漏", "T2-Harness校验+Prompt协同", "H-Audit:肌层病灶覆盖审计"))
+            tier_tag = "T3-ASR原文缺失(非Prompt问题)" if raw_lacks_target(raw, "肌层病灶遗漏") else "T2-Harness校验+Prompt协同"
+            defects.append(("P0", "肌层病灶遗漏", "GT含肌层回声病灶，生成所见遗漏", tier_tag, "H-Audit:肌层病灶覆盖审计"))
 
     # P0 Nested adnexal sub-lesion measurement omission (内见/其内侧/其表面)
     gt_adx = ff.split("【附件】")[-1].split("【盆腔积液】")[0] if "【附件】" in ff else ""
@@ -333,7 +353,8 @@ def evaluate_report(gen_text: str, formal_text: str, raw_text: str):
     ge, fe = extract_endo(gf), extract_endo(ff)
     if ge != fe:
         if ge is None and fe is not None:
-            defects.append(("P0", "内膜数值缺失", f"缺内膜(GT={fe})", "T2-Harness校验+Prompt协同", "H-Audit:必选字段缺值反查"))
+            tier_tag = "T3-ASR原文缺失(非Prompt问题)" if raw_lacks_target(raw, "内膜数值缺失") else "T2-Harness校验+Prompt协同"
+            defects.append(("P0", "内膜数值缺失", f"缺内膜(GT={fe})", tier_tag, "H-Audit:必选字段缺值反查"))
         elif ge is not None and fe is not None:
             if ge[0] != fe[0]:
                 defects.append(("P1", "内膜模式不符", f"生成{ge} vs GT{fe}", "T1-确定性Harness可解", "H8:内膜模式关键词确定性校验"))
@@ -392,7 +413,8 @@ def evaluate_report(gen_text: str, formal_text: str, raw_text: str):
     gi, fi = extract_iud(gf), extract_iud(ff)
     if gi != fi and fi is not None:
         if (gi == "有" and fi == "无") or (gi == "无" and fi == "有"):
-            defects.append(("P0", "IUD有无相反", f"生成{gi} vs GT{fi}", "T2-Harness校验+Prompt协同", "H-Audit:环/IUD关键词反查+Prompt"))
+            tier_tag = "T3-ASR原文缺失(非Prompt问题)" if raw_lacks_target(raw, "IUD有无相反") else "T2-Harness校验+Prompt协同"
+            defects.append(("P0", "IUD有无相反", f"生成{gi} vs GT{fi}", tier_tag, "H-Audit:环/IUD关键词反查+Prompt"))
 
     # Pelvic fluid
     gfl, ffl = extract_fluid(gf), extract_fluid(ff)
@@ -435,7 +457,8 @@ def evaluate_report(gen_text: str, formal_text: str, raw_text: str):
         defects.append(("P1", "O-RADS分级不符", f"生成{go_r} vs GT{fo_r}", "T2-Harness校验+Prompt协同", "Prompt/医生手改"))
 
     if not is_normal_concl(fc) and is_normal_concl(gc) and not any(d[1] == "所见结论临床矛盾" for d in defects):
-        defects.append(("P0", "漏报阳性结论", f"GT=\"{fc[:30]}\"，生成报正常", "T2-Harness校验+Prompt协同", "Prompt口语结论提取+所见校验"))
+        tier_tag = "T3-ASR原文缺失(非Prompt问题)" if raw_lacks_target(raw, "漏报阳性结论") else "T2-Harness校验+Prompt协同"
+        defects.append(("P0", "漏报阳性结论", f"GT=\"{fc[:30]}\"，生成报正常", tier_tag, "Prompt口语结论提取+所见校验"))
     elif is_normal_concl(fc) and not is_normal_concl(gc):
         defects.append(("P0", "正常病例误报阳性结论", f"GT正常，生成\"{gc[:30]}\"", "T2-Harness校验+Prompt协同", "Prompt问诊噪声隔离与自纠"))
     elif not is_normal_concl(fc) and not is_normal_concl(gc):
@@ -607,6 +630,9 @@ def main():
     print(f"\n=== SEVERITY TOTALS ===")
     print(f"  {b_lbl:8s}: {dict(b_sev)} Total={sum(b_sev.values())} Weighted={w1}")
     print(f"  {c_lbl:8s}: {dict(c_sev)} Total={sum(c_sev.values())} Weighted={w2}")
+    b_ctrl_p0 = sum(1 for a, b in zip(rows1, rows2) for x in evaluate_report(str(a["生成报告结果"] or ""), str(a["正式报告"] or ""), str(a["原始语音文本"] or "")) if x[0] == "P0" and not x[3].startswith("T3-"))
+    c_ctrl_p0 = sum(1 for a, b in zip(rows1, rows2) for x in evaluate_report(str(b["生成报告结果"] or ""), str(b["正式报告"] or ""), str(b["原始语音文本"] or "")) if x[0] == "P0" and not x[3].startswith("T3-"))
+    print(f"  Prompt-controllable P0: {b_lbl}={b_ctrl_p0} vs {c_lbl}={c_ctrl_p0} (Delta={c_ctrl_p0 - b_ctrl_p0:+d})")
     print("\n=== ALL P0 CATEGORIES ===")
     for k in sorted({k for k in set(b_all) | set(c_all) if k[0] == "P0"}, key=lambda x: -(c_all[x] + b_all[x])):
         print(f"  {k[1]:24s}: {b_lbl}={b_all[k]:3d} | {c_lbl}={c_all[k]:3d} | Delta={c_all[k]-b_all[k]:+d}")

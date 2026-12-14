@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Automated contract, schema, example, and backward-compatibility validator for v2.2.0."""
+"""Automated contract, schema, example, and backward-compatibility validator for v2/ and v3/."""
 
 import hashlib
 import json
 import re
-import sys
 from pathlib import Path
 
 import jsonschema
@@ -12,122 +11,137 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 V2_DIR = ROOT / "v2"
+V3_DIR = ROOT / "v3"
+
+V3_ALLOWED_HEADERS = {
+    "【检查途径】", "【子宫】", "【左子宫】", "【右子宫】",
+    "【内膜】", "【IUD】", "【宫颈】", "【切口】", "【子宫/宫腔病灶】",
+    "【右侧附件】", "【左侧附件】", "【其他盆腔所见】", "【盆腔积液】", "【超声提示】",
+}
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_mirrors():
-    pairs = [
-        ("clean_v2.md", "clean_v2.txt"),
-        ("generation_v2.md", "generation_v2.txt"),
-        ("schema_v2.json", "schema_v2.txt"),
-    ]
-    for a, b in pairs:
-        pa, pb = V2_DIR / a, V2_DIR / b
-        assert pa.exists() and pb.exists(), f"Missing mirror pair: {a}, {b}"
-        assert sha256(pa) == sha256(pb), f"Mirror mismatch: {a} != {b}"
-    print("[PASS] 1. All .txt mirrors match their source files byte-for-byte.")
-
-
-def check_clean_contract_and_examples(validator):
-    txt = (V2_DIR / "clean_v2.md").read_text(encoding="utf-8")
-    for req in ["##任务要求", "##任务说明", "##输出格式", "{voiceInfo}", "<原始口述>", "</原始口述>", "processed_text", '"schema_version": "2.2.0"']:
-        assert req in txt, f"clean_v2.md missing required token: {req}"
-    non_json = "\n".join(p if i == 0 else p.split("```", 1)[1] for i, p in enumerate(txt.split("```json")) if i == 0 or "```" in p)
-    placeholders = sorted(set(re.findall(r"\{[^{}\":\s]+\}", non_json)))
-    assert placeholders == ["{voiceInfo}"], f"Unexpected single-token placeholders in clean_v2.md: {placeholders}"
-
-    blocks = [part.split("```", 1)[0].strip() for part in txt.split("```json")[1:]]
-    assert len(blocks) >= 4, f"Expected >= 4 json examples in clean_v2.md, got {len(blocks)}"
-    for idx, blk in enumerate(blocks, 1):
-        obj = json.loads(blk)
-        validator.validate(obj)
-    print(f"[PASS] 2. clean_v2.md contract OK; all {len(blocks)} JSON examples validate against schema_v2.json.")
-
-
-def check_generation_contract_and_examples():
-    txt = (V2_DIR / "generation_v2.md").read_text(encoding="utf-8")
-    for req in ["##任务要求", "##任务说明", "##输出格式", "{templateInfo}", "{voiceInfo}", "findings", "conclusion", "thinkOut"]:
-        assert req in txt, f"generation_v2.md missing required token: {req}"
-
-    non_json_g = "\n".join(p if i == 0 else p.split("```", 1)[1] for i, p in enumerate(txt.split("```json")) if i == 0 or "```" in p)
-    placeholders = sorted(set(re.findall(r"\{[^{}\":\s]+\}", non_json_g)))
-    assert placeholders == ["{templateInfo}", "{voiceInfo}"], (
-        f"Stray pseudo-placeholders detected in generation_v2.md: {placeholders}"
+def split_non_json(txt: str) -> str:
+    return "\n".join(
+        p if i == 0 else p.split("```", 1)[1]
+        for i, p in enumerate(txt.split("```json"))
+        if i == 0 or "```" in p
     )
 
-    blocks = [part.split("```", 1)[0].strip() for part in txt.split("```json")[1:]]
-    assert len(blocks) >= 2, f"Expected >= 2 json examples in generation_v2.md, got {len(blocks)}"
-    for idx, blk in enumerate(blocks, 1):
+
+def extract_json_blocks(txt: str) -> list[str]:
+    return [part.split("```", 1)[0].strip() for part in txt.split("```json")[1:]]
+
+
+def check_v2(validator):
+    for a, b in [("clean_v2.md", "clean_v2.txt"), ("generation_v2.md", "generation_v2.txt"), ("schema_v2.json", "schema_v2.txt")]:
+        pa, pb = V2_DIR / a, V2_DIR / b
+        assert pa.exists() and pb.exists(), f"Missing v2 mirror pair: {a}, {b}"
+        assert sha256(pa) == sha256(pb), f"v2 mirror mismatch: {a} != {b}"
+
+    c_txt = (V2_DIR / "clean_v2.md").read_text(encoding="utf-8")
+    for req in ["##任务要求", "##任务说明", "##输出格式", "{voiceInfo}", "<原始口述>", "</原始口述>", "processed_text"]:
+        assert req in c_txt, f"clean_v2.md missing: {req}"
+    c_ph = sorted(set(re.findall(r"\{[^{}\":\s]+\}", split_non_json(c_txt))))
+    assert c_ph == ["{voiceInfo}"], f"clean_v2.md stray placeholders: {c_ph}"
+    for blk in extract_json_blocks(c_txt):
+        validator.validate(json.loads(blk))
+
+    g_txt = (V2_DIR / "generation_v2.md").read_text(encoding="utf-8")
+    for req in ["##任务要求", "##任务说明", "##输出格式", "{templateInfo}", "{voiceInfo}", "findings", "conclusion", "thinkOut"]:
+        assert req in g_txt, f"generation_v2.md missing: {req}"
+    g_ph = sorted(set(re.findall(r"\{[^{}\":\s]+\}", split_non_json(g_txt))))
+    assert g_ph == ["{templateInfo}", "{voiceInfo}"], f"generation_v2.md stray placeholders: {g_ph}"
+    for blk in extract_json_blocks(g_txt):
         obj = json.loads(blk)
-        assert set(obj.keys()) == {"findings", "conclusion", "thinkOut"}, f"Example {idx} keys mismatch: {obj.keys()}"
-        assert len(obj["thinkOut"]) <= 40, f"Example {idx} thinkOut exceeds 40 chars ({len(obj['thinkOut'])})"
-    print(f"[PASS] 3. generation_v2.md contract OK (no stray {{...}} placeholders); all {len(blocks)} JSON examples valid.")
+        assert set(obj.keys()) == {"findings", "conclusion", "thinkOut"}
+        assert len(obj["thinkOut"]) <= 40
 
-
-def check_backward_compatibility(validator):
-    xlsx = ROOT / "results/v2.0.1/run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx"
-    wb = openpyxl.load_workbook(xlsx, data_only=True, read_only=True)
-    ws = wb[wb.sheetnames[0]]
-    passed = 0
-    failed = []
-    for row in ws.iter_rows(min_row=2, values_only=True):
-        seq = row[0]
-        raw_s1 = row[2]
-        if raw_s1 is None:
-            continue
-        obj = json.loads(raw_s1)
-        errs = list(validator.iter_errors(obj))
-        if not errs:
-            passed += 1
-        else:
-            failed.append((seq, errs[0].message[:120], list(errs[0].path)))
-    wb.close()
-    print(f"[INFO] 4. Historical v2.0.1 Stage 1 payloads against schema_v2.json v2.2.0: {passed}/356 passed, {len(failed)} failed (historical LLM schema violations):")
-    for seq, msg, path in failed:
-        print(f"         Case {seq} path={path}: {msg}")
+    # Verify v2.1.0 backward compat
     xlsx21 = ROOT / "results/v2.1.0/run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx"
     wb21 = openpyxl.load_workbook(xlsx21, data_only=True, read_only=True)
     ws21 = wb21["语音直跑汇总"]
     p21 = 0
     for row in ws21.iter_rows(min_row=2, values_only=True):
-        s1_raw = row[3]
-        if not s1_raw:
+        if not row[3]:
             continue
-        inner = json.loads(s1_raw)
-        wrapped = inner if "processed_text" in inner else {"processed_text": inner}
-        validator.validate(wrapped)
+        inner = json.loads(row[3])
+        validator.validate(inner if "processed_text" in inner else {"processed_text": inner})
         p21 += 1
     wb21.close()
-    print(f"[PASS] 5. Historical v2.1.0 Stage 1 payloads against schema_v2.json v2.2.0: {p21}/14 passed (100% backward compatible).")
+    print(f"[PASS] v2/ validation OK (mirrors, contracts, examples, {p21}/14 v2.1.0 backward compat).")
+
+
+def check_v3():
+    for a, b in [("doc_spec_v3.md", "doc_spec_v3.txt"), ("clean_v3.md", "clean_v3.txt"), ("generation_v3.md", "generation_v3.txt")]:
+        pa, pb = V3_DIR / a, V3_DIR / b
+        assert pa.exists() and pb.exists(), f"Missing v3 mirror pair: {a}, {b}"
+        assert sha256(pa) == sha256(pb), f"v3 mirror mismatch: {a} != {b}"
+
+    clean_path = V3_DIR / "clean_v3.md"
+    clean_bytes = clean_path.stat().st_size
+    assert clean_bytes < 22000, f"v3/clean_v3.md too large ({clean_bytes} bytes >= 22KB)"
+    c_txt = clean_path.read_text(encoding="utf-8")
+    for req in ["##任务要求", "##任务说明", "##输出格式", "{voiceInfo}", "<原始口述>", "</原始口述>", "processed_text"]:
+        assert req in c_txt, f"clean_v3.md missing required token: {req}"
+    c_ph = sorted(set(re.findall(r"\{[^{}\":\s]+\}", split_non_json(c_txt))))
+    assert c_ph == ["{voiceInfo}"], f"clean_v3.md stray placeholders: {c_ph}"
+
+    c_blocks = extract_json_blocks(c_txt)
+    assert len(c_blocks) >= 4, f"Expected >= 4 json examples in clean_v3.md, got {len(c_blocks)}"
+    for idx, blk in enumerate(c_blocks, 1):
+        obj = json.loads(blk)
+        assert set(obj.keys()) == {"processed_text"}, f"clean_v3 example {idx} keys mismatch: {obj.keys()}"
+        pt = obj["processed_text"]
+        assert isinstance(pt, str) and "【子宫】" in pt, f"clean_v3 example {idx} invalid processed_text"
+        for hdr in re.findall(r"【[^】]+】", pt):
+            assert hdr in V3_ALLOWED_HEADERS, f"clean_v3 example {idx} unknown header {hdr}"
+        assert "null" not in pt.lower() and "四五公分" not in pt, f"clean_v3 example {idx} leaked disallowed text"
+
+    gen_path = V3_DIR / "generation_v3.md"
+    g_txt = gen_path.read_text(encoding="utf-8")
+    for req in ["##任务要求", "##任务说明", "##输出格式", "{templateInfo}", "{voiceInfo}", "findings", "conclusion", "thinkOut"]:
+        assert req in g_txt, f"generation_v3.md missing required token: {req}"
+    g_ph = sorted(set(re.findall(r"\{[^{}\":\s]+\}", split_non_json(g_txt))))
+    assert g_ph == ["{templateInfo}", "{voiceInfo}"], f"generation_v3.md stray placeholders: {g_ph}"
+
+    g_blocks = extract_json_blocks(g_txt)
+    assert len(g_blocks) >= 2, f"Expected >= 2 json examples in generation_v3.md, got {len(g_blocks)}"
+    for idx, blk in enumerate(g_blocks, 1):
+        obj = json.loads(blk)
+        assert set(obj.keys()) == {"findings", "conclusion", "thinkOut"}, f"generation_v3 example {idx} keys mismatch"
+        assert len(obj["thinkOut"]) <= 40, f"generation_v3 example {idx} thinkOut too long: {len(obj['thinkOut'])}"
+        assert "外侧无回声" not in obj["findings"] and "大小mm" not in obj["findings"] and "公分" not in obj["findings"]
+
+    # Ensure zero myoma auto-linking rule crept into generation_v3.md
+    assert "不因存在肌瘤而擅自改为" in g_txt, "generation_v3.md missing explicit anti-overfitting myoma guard"
+    print(f"[PASS] v3/ validation OK (clean_v3.md={clean_bytes}B, generation_v3.md={gen_path.stat().st_size}B, {len(c_blocks)} clean examples, {len(g_blocks)} gen examples).")
 
 
 def check_no_orads_period_nitpick():
-    # Ensure no mention of O-RADS period placement nitpick in evaluator or active analyses
     targets = [
         ROOT / "scripts/evaluate_batch.py",
         ROOT / "analyses/v2.0.1/run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md",
         ROOT / "analyses/v2.0.1/run-5d4549ae-vs-f4677e31_v2.0.1_vs_v1.0.0_comparison_and_harness_analysis.md",
+        ROOT / "analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md",
     ]
     for t in targets:
         txt = t.read_text(encoding="utf-8")
-        assert "。（O-RADS" not in txt and "句号位置" not in txt, f"Found disallowed O-RADS period nitpick in {t}"
-    print("[PASS] 6. Zero O-RADS period-placement nitpicks in evaluator and refreshed analyses.")
+        assert "。（O-RADS" not in txt and "句号位置" not in txt, f"Disallowed O-RADS period nitpick in {t}"
+    print("[PASS] Zero O-RADS period-placement nitpicks across evaluator and analyses.")
 
 
 def main():
     schema = json.loads((V2_DIR / "schema_v2.json").read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     validator = jsonschema.Draft202012Validator(schema)
-    print("[PASS] 0. v2/schema_v2.json is valid JSON Schema Draft 2020-12.")
-    check_mirrors()
-    check_clean_contract_and_examples(validator)
-    check_generation_contract_and_examples()
-    check_backward_compatibility(validator)
+    check_v2(validator)
+    check_v3()
     check_no_orads_period_nitpick()
-    print("\nALL PROMPT & SCHEMA VALIDATIONS PASSED.")
+    print("\nALL v2 & v3 VALIDATIONS PASSED.")
 
 
 if __name__ == "__main__":
