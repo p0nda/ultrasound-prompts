@@ -1,0 +1,975 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ultrasound-gyn-clean-v2.0.1.schema.json",
+  "title": "Gynecological Ultrasound Structured Findings (v2.0.1)",
+  "description": "结构化中间表示 Schema，字段与枚举严格对齐 audio/dtt template 下的 13 份院内 DTT 模板。外层保留 processed_text 键以兼容既有算法/开发交互协议，内部为结构化 JSON 对象；未口述字段填 null 或省略，严禁脑补默认值。",
+  "type": "object",
+  "required": [
+    "processed_text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "processed_text": {
+      "$ref": "#/$defs/structured_payload"
+    }
+  },
+  "$defs": {
+    "structured_payload": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "uterus",
+        "endometrium",
+        "iud",
+        "cervix",
+        "adnexa",
+        "pelvic_fluid",
+        "conclusions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "2.0.1"
+        },
+        "exam_route": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "检查途径，对应 DTT【1】。仅原文明确提及途径时填写，否则为 null。",
+          "enum": [
+            "阴道",
+            "直肠",
+            "腹部",
+            "阴道+腹部",
+            "直肠+腹部",
+            null
+          ]
+        },
+        "uterus": {
+          "type": "object",
+          "description": "子宫主体所见，对应常规/双子宫/肌瘤模板。",
+          "additionalProperties": false,
+          "properties": {
+            "is_double_uterus": {
+              "type": "boolean",
+              "default": false,
+              "description": "是否为双子宫（对应 双子宫_2026-09-20.dtt）。为 true 时在 double_uterus 中分左右子宫记录。"
+            },
+            "position": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "子宫位置，对应 DTT【2】。",
+              "enum": [
+                "前位",
+                "中前位",
+                "中位",
+                "中后位",
+                "后位",
+                "后屈位",
+                null
+              ]
+            },
+            "size_mm": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "子宫三径（mm），顺序固定：长径、左右径、前后径，对应 DTT【18】【19】【20】。",
+              "additionalProperties": false,
+              "properties": {
+                "length": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ap": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "morphology": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "子宫形态，对应 DTT【3】。",
+              "enum": [
+                "规则",
+                "不规则",
+                "极不规则",
+                "饱满",
+                "球形",
+                "增大",
+                null
+              ]
+            },
+            "echogenicity": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "子宫回声，对应 DTT【4】。",
+              "enum": [
+                "均匀",
+                "尚均匀",
+                "欠均匀",
+                "不均匀",
+                null
+              ]
+            },
+            "echogenicity_note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "子宫回声分布补充，对应 DTT【29】（如：前壁明显、后壁明显、宫底明显、前壁宫底明显、后壁宫底明显，或其他口述补充）。"
+            },
+            "myometrial_blood_flow": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "整体肌层血流，对应 DTT【5】（如：肌层彩色血流星点状、肌层血管扩张、宫旁血管扩张、肌层及宫旁血管扩张）。"
+            },
+            "status_note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "特殊子宫状态（如：子宫呈妊娠状态、产后子宫）。"
+            },
+            "double_uterus": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "双子宫专用结构（仅 is_double_uterus=true 时填写），分别包含 left 和 right 两个子宫的 position/size_mm/morphology/echogenicity/endometrium/iud。",
+              "properties": {
+                "left": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "right": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "endometrium": {
+          "type": "object",
+          "description": "子宫内膜所见，对应 DTT【6】【23】【48】。",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "thickness",
+                "single_layer_with_separation",
+                "linear",
+                "unclear",
+                "not_visible",
+                "two_groups",
+                null
+              ]
+            },
+            "thickness_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "内膜厚度（mm）。"
+            },
+            "single_layer_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "内膜单层厚度（mm）。"
+            },
+            "cavity_separation_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "宫腔分离（mm）。"
+            },
+            "two_groups_mm": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "内膜呈两团时的双侧内膜厚度（mm）。",
+              "additionalProperties": false,
+              "properties": {
+                "right": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "left": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "echogenicity": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "内膜回声（仅口述明确指向内膜时填写，如：内膜回声欠均、内膜回声不均、内膜回声极不均）。"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "其他内膜补充（如：内膜呈两团，延伸至宫颈内口、连续性欠佳、产后子宫内膜欠均匀、内伴多发无回声区，最大直径4mm）。"
+            }
+          }
+        },
+        "iud": {
+          "type": "object",
+          "description": "宫内节育器，对应 DTT【7】【24】。",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "未口述填 null（由下游按科室规则默认填“无”）；口述有/无或环型时如实填写（如：无、有、曼月乐、O形、T形、V形、宫形、I形、吉妮环、爱母环、母体乐、安舒环、γ形、巾形、其他）。"
+            },
+            "position_note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "IUD 位置补充（如：位置下移、横置、IUD位于宫腔下段、IUD位于宫颈内口处、IUD上缘距宫腔底部粘膜面Xmm）。"
+            }
+          }
+        },
+        "cervix": {
+          "type": "object",
+          "description": "宫颈所见，对应 DTT【21】【50】及 宫颈癌_2026-09-20.dtt。",
+          "additionalProperties": false,
+          "properties": {
+            "length_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "宫颈长度（mm）。"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "宫颈补充（如：宫颈见多个无回声，最大Xmm、颈管分离Xmm、颈管（-））。"
+            },
+            "cancer_staging": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "宫颈癌专项评估字段（对应 宫颈癌_2026-09-20.dtt），非宫颈癌场景为 null。",
+              "additionalProperties": false,
+              "properties": {
+                "location": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size_mm": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "echo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "blood_flow_shape": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "blood_flow_degree": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lower_segment_echo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "parametrium_boundary": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bladder": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rectum": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "cesarean_scar": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "剖宫产切口/憩室，对应 憩室_2026-09-20.dtt。",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "normal",
+                "diverticulum",
+                "lesion",
+                null
+              ]
+            },
+            "echo": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "width_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "左右径（mm）"
+            },
+            "height_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "上下径（mm）"
+            },
+            "depth_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "深度（mm）"
+            },
+            "residual_myometrium_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "外缘距浆膜面（mm）"
+            },
+            "size_mm": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              }
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "uterine_lesions": {
+          "type": "array",
+          "description": "子宫肌层、宫腔、宫颈/颈管病灶列表（对应 肌瘤_2026-09-20.dtt、宫腔占位_2026-09-20.dtt）。",
+          "items": {
+            "type": "object",
+            "required": [
+              "category",
+              "location",
+              "echo"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "myometrium",
+                  "cavity",
+                  "cervix",
+                  "multiple_nodules"
+                ]
+              },
+              "location": {
+                "type": "string",
+                "description": "逐字保留原文部位名（如：子宫后壁肌层、宫底肌层、子宫前壁突起、宫腔内、宫腔下段、颈管内、宫腔至宫颈区域、余肌层）。"
+              },
+              "echo": {
+                "type": "string",
+                "description": "所见回声名（如：中低回声区、低回声结节、中高回声区、无回声区）。严禁填入结论性结构名（如实质样结构）。"
+              },
+              "size_mm": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "description": "三径 [a, b, c] 或二维 [a, b]（mm），保持口述原顺序。",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "diameter_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "单径/最大直径（mm）。"
+              },
+              "length_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "单值长度（如长约13mm）。"
+              },
+              "count_desc": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "数量描述（如：数枚、多枚、数个、较大、最大，量词前用中文数字）。"
+              },
+              "doppler": {
+                "$ref": "#/$defs/doppler"
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "边界、靠近宫腔、压迫宫腔、累及子宫下段、内见数枚小无回声等补充。"
+              }
+            }
+          }
+        },
+        "adnexa": {
+          "type": "object",
+          "description": "双侧附件所见（右侧、左侧严格隔离，卵巢本体与独立侧别/附件区病灶严格隔离）。",
+          "required": [
+            "right",
+            "left"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "right": {
+              "$ref": "#/$defs/adnexa_side"
+            },
+            "left": {
+              "$ref": "#/$defs/adnexa_side"
+            }
+          }
+        },
+        "other_pelvic_findings": {
+          "type": "array",
+          "description": "非侧别盆腔/子宫后方/宫旁/髂窝所见（如：子宫后方条状混合回声、右髂窝游离无回声）。",
+          "items": {
+            "type": "object",
+            "required": [
+              "location"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "type": "string"
+              },
+              "echo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size_mm": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "number"
+                }
+              },
+              "depth_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "doppler": {
+                "$ref": "#/$defs/doppler"
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "pelvic_fluid": {
+          "type": "object",
+          "description": "盆腔积液，对应 DTT【14】。仅后陷凹/前陷凹积液填此，宫腔积液与髂窝积液严禁填此。",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "无",
+                "present",
+                null
+              ]
+            },
+            "posterior_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "后陷凹积液（mm）"
+            },
+            "anterior_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "前陷凹积液（mm）"
+            }
+          }
+        },
+        "arterial_doppler": {
+          "type": "array",
+          "description": "动脉多普勒专项检测（对应 多普勒血流检测_2026-09-20.dtt）。",
+          "items": {
+            "type": "object",
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "如：肌瘤动脉、子宫动脉、卵巢间质动脉"
+              },
+              "pi": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ri": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "conclusions": {
+          "type": "array",
+          "description": "超声提示/结论列表。仅收集医生明确口述的提示、结论或独立诊断短语；严禁从所见自行推断。无结论时为空数组 []。",
+          "items": {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "单条结论正文，不带“提示：/超声提示：”前缀，保留“可能/不能除外/来源？/液稠”等原词。"
+              },
+              "orads": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "O-RADS 分级（如：1类、2类、3类、4类、5类），无则为 null。"
+              }
+            }
+          }
+        }
+      }
+    },
+    "doppler": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "病灶/局部血流描述（对应 多普勒血流描述_2026-09-20.dtt）。",
+      "additionalProperties": false,
+      "properties": {
+        "flow": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "如：彩色血流不明显、彩色血流星点状、彩色血流稀星点状、彩色血流条索状、彩色血流环状、彩色血流较丰富、彩色血流评分1分。"
+        },
+        "pi": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ri": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "follicle": {
+      "type": "object",
+      "description": "卵泡/窦卵泡描述（对应 卵泡_2026-09-20.dtt、窦卵泡_2026-09-20.dtt）。",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "follicle",
+            "antral_follicle",
+            "not_obvious",
+            "corpus_luteum"
+          ]
+        },
+        "size_mm": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "卵泡三径 [a, b, c]（mm）。",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "单个卵泡直径（mm）。"
+        },
+        "diameter_range_mm": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "卵泡直径区间 [min, max]（mm）。",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "count_desc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "个数描述，逐字保留医生原词（如：多于10个、10个左右、8-10个、余数个小）。"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "如：卵泡不明显、内见黄体样结构、大卵泡消失。"
+        }
+      }
+    },
+    "adnexa_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ovary": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "该侧卵巢本体信息。仅口述明确涉及卵巢（含 ASR 错听但可唯一判定为另一侧卵巢）时填写；若该侧仅口述了独立侧别回声（如“左侧无回声”），此处必须为 null。",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "measured",
+                "not_detected",
+                "not_exposed",
+                "vague",
+                "normal"
+              ]
+            },
+            "size_mm": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "卵巢自身三径 [a, b, c]（mm）。",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 3
+            },
+            "status_note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "如：肠气干扰明显（仅口述提及才填）。"
+            },
+            "follicles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/follicle"
+              }
+            },
+            "stromal_artery": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pi": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ri": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "inner_lesions": {
+              "type": "array",
+              "description": "卵巢内部或表面子病灶（如：内无回声、内低回声、内弱回声、表面高回声、内卵泡样无回声）。",
+              "items": {
+                "type": "object",
+                "required": [
+                  "relation",
+                  "echo"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "relation": {
+                    "type": "string",
+                    "description": "如：内、表面、内侧"
+                  },
+                  "echo": {
+                    "type": "string",
+                    "description": "如：无回声、低回声、弱回声、稍高回声、回声紊乱区、卵泡样无回声"
+                  },
+                  "size_mm": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "diameter_mm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "count_desc": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "septation": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "如：内见分隔、内见一分隔"
+                  },
+                  "internal_echo": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "如：内见密集点状回声、内见细密点状回声"
+                  },
+                  "doppler": {
+                    "$ref": "#/$defs/doppler"
+                  },
+                  "notes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "卵巢其他所见（如：边界不清、边界欠清）。"
+            }
+          }
+        },
+        "adnexal_lesions": {
+          "type": "array",
+          "description": "独立侧别/卵巢旁/附件区病灶（对应 囊肿_2026-09-20.dtt、输卵管积水_炎症_2026-09-20.dtt，如：左侧无回声、右卵巢旁条索状无回声、左卵巢内侧中低回声区、右附件区混合回声）。",
+          "items": {
+            "type": "object",
+            "required": [
+              "location_prefix",
+              "echo"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "location_prefix": {
+                "type": "string",
+                "description": "逐字保留部位前缀（如：左侧、右侧、左卵巢旁、左卵巢内侧、右附件区）。"
+              },
+              "echo": {
+                "type": "string",
+                "description": "逐字保留回声名（如：无回声、弱回声、中低回声区、条索状无回声、混合回声）。"
+              },
+              "size_mm": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "number"
+                }
+              },
+              "diameter_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "count_desc": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "septation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "internal_echo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "surrounding_ovary": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "是否提及“周边见卵巢组织”。"
+              },
+              "boundary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "doppler": {
+                "$ref": "#/$defs/doppler"
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,14 +1,30 @@
 {
-  "manifest_version": "1.0.0",
+  "manifest_version": "1.1.0",
   "project": "gynecological-ultrasound-voice-pipeline",
-  "active_version": "2.0.0",
+  "active_version": "2.0.1",
   "drive_root_folder_id": "1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3",
-  "git_repo_path": "/home/antigravity/ultrasound-prompts",
+  "git_repo_path": "/home/antigravity/p0nda/ultrasound-prompts",
+  "interface_contracts": {
+    "clean": {
+      "section_headers": ["##任务要求", "##任务说明", "##输出格式"],
+      "input_placeholders": ["{voiceInfo}"],
+      "input_tags": ["<原始口述>", "</原始口述>"],
+      "output_json_keys": ["processed_text"]
+    },
+    "generation": {
+      "section_headers": ["##任务要求", "##任务说明", "##输出格式"],
+      "input_placeholders": ["{templateInfo}", "{voiceInfo}"],
+      "output_json_keys": ["findings", "conclusion", "thinkOut"]
+    }
+  },
   "versioning_policy": {
     "scheme": "SemVer 2.0.0 (MAJOR.MINOR.PATCH)",
     "immutable_legacy": "v1.0.0 原始文件永久只读，不做任何修改。",
     "new_file_rule": "仅当发生 MAJOR 破坏性版本升级（如中间协议/Schema 变更）时，新建版本目录与文件（如 v3/*）。",
-    "in_place_iteration_rule": "同一主版本内的 MINOR/PATCH 修改（如 v2.0.0 -> v2.0.1）不新建文件，直接在 v2/* 原地编辑，更新本 manifest 的版本/sha256/changelog，并通过 Git commit + tag 记录迭代历史，再使用 gdrive mutate update 原地同步 Drive 文件。"
+    "in_place_iteration_rule": "同一主版本内的 MINOR/PATCH 修改（如 v2.0.0 -> v2.0.1）不新建 Prompt 文件，直接在 v2/* 原地编辑，更新本 manifest 的版本/sha256/changelog，并通过 Git commit + tag 记录历史快照。",
+    "txt_mirror_rule": "每次生成或更新 Prompt/Schema 文件时，必须同步生成内容完全一致的 .txt 镜像（clean_v2.txt、generation_v2.txt、schema_v2.txt）。",
+    "result_naming_rule": "所有跑批/评测结果文件统一归档至 results/v<MAJOR.MINOR.PATCH>/，文件名必须包含 run_id、版本号、实际用途与样本数：run-<run_id>_v<version>_<purpose>_<N>cases.<ext>。",
+    "analysis_naming_rule": "所有问题分析与对比报告统一归档至 analyses/v<MAJOR.MINOR.PATCH>/，文件名必须包含 run_id、版本号、分析主题与样本数：run-<run_id>_v<version>_<topic>_<N>cases.md。"
   },
   "reference_assets": {
     "dtt_templates_folder": {
@@ -19,6 +35,7 @@
     "eval_run_91d8a41d": {
       "name": "语音直跑汇总-run-91d8a41d.xlsx",
       "drive_id": "1uDq83F3WzcC5UgQjyZYDFkAxSBvQReR5",
+      "local_archive": "results/v1.0.0/run-91d8a41d_v1.0.0_baseline_14cases.xlsx",
       "immutable": true
     }
   },
@@ -44,43 +61,143 @@
           "sha256": "c844709944907b95339883f63178c8a831af3bb4e5ece1f6d364ea524db97bf2"
         }
       },
+      "results": [
+        {
+          "run_id": "run-91d8a41d",
+          "path": "results/v1.0.0/run-91d8a41d_v1.0.0_baseline_14cases.xlsx",
+          "original_name": "语音直跑汇总-run-91d8a41d.xlsx",
+          "drive_id": "1uDq83F3WzcC5UgQjyZYDFkAxSBvQReR5",
+          "case_count": 14,
+          "purpose": "v1.0.0 基线语音直跑样本与正式报告",
+          "sha256": "28f964f4f0400d939d76acdb48add1e8c17702811af72db811e09394e2c93b94"
+        }
+      ],
+      "analyses": [],
       "notes": "原始基线版本。存在多处历史补丁叠加导致的前后矛盾、副作用与 90KB 级上下文膨胀。"
     },
     "2.0.0": {
-      "status": "active",
-      "immutable": false,
+      "status": "superseded_tagged",
+      "immutable": true,
       "git_tag": "v2.0.0",
       "intermediate_format": "structured_json (schema_v2.json)",
+      "released_at": "2026-12-09",
+      "artifacts": {
+        "schema": {
+          "path": "v2/schema_v2.json (git tag v2.0.0)",
+          "bytes": 19718,
+          "chars": 15891,
+          "sha256": "0e5b6749fdbd23c864d6468155851050bb3f3f4d503f5e2fd8913945a90b49ab"
+        },
+        "clean": {
+          "path": "v2/clean_v2.md (git tag v2.0.0)",
+          "bytes": 21881,
+          "chars": 14653,
+          "sha256": "ee532bd46df593dfd26f6091e41d7047f1462ca3c4f46c3ec285c30092c13277"
+        },
+        "generation": {
+          "path": "v2/generation_v2.md (git tag v2.0.0)",
+          "bytes": 7662,
+          "chars": 4014,
+          "sha256": "0cbbfd34430bb4f9b5166c3a60ed0e7c6a346eb097bbd0ab55cba622c599a67d"
+        }
+      },
+      "results": [
+        {
+          "run_id": "run-91d8a41d",
+          "path": "results/v2.0.0/run-91d8a41d_v2.0.0_vs_v1.0.0_eval_14cases.xlsx",
+          "original_name": "语音直跑汇总-run-91d8a41d-v2对比评测.xlsx",
+          "drive_id": "1jFty3cn8ldcydNvANlmm-t9xjxAdyGc_",
+          "case_count": 14,
+          "purpose": "v2.0.0 vs v1.0.0 14 例盲跑对比评测表（含评测总览与问题归因 sheet）",
+          "sha256": "0ab08f1dce8aab0fe40ef54d673cf5570f8de2953f54f93f846ae34d4d6b3341"
+        }
+      ],
+      "analyses": [],
+      "changelog": [
+        "基于 audio/dtt template 13 份院内模板设计结构化中间协议 v2/schema_v2.json，替代开放文本 processed_text。",
+        "重构 v2/clean_v2.md 为「一、规则 / 二、正例 / 三、常见负例」三段式，体积缩减 76%，移除前后矛盾与副作用补丁。",
+        "基于结构化 JSON 大幅瘦身 v2/generation_v2.md（体积缩减 92%），移除所有开放文本交接锚点、空槽正则扫描与附件解析补丁。"
+      ]
+    },
+    "2.0.1": {
+      "status": "active",
+      "immutable": false,
+      "git_tag": "v2.0.1",
+      "intermediate_format": "structured_json_wrapped ({\"processed_text\": <schema_v2.json>})",
       "drive_folder_id": "1Sal2vAM3WbSBJVtfR8kWn3VdLYHuENpp",
       "released_at": "2026-12-09",
       "artifacts": {
         "schema": {
           "path": "v2/schema_v2.json",
           "drive_id": "1zjZEpmIsF6IS3bfcOEItI0guKDLCivuP",
-          "bytes": 19718,
-          "chars": 15891,
-          "sha256": "0e5b6749fdbd23c864d6468155851050bb3f3f4d503f5e2fd8913945a90b49ab"
+          "txt_mirror_path": "v2/schema_v2.txt",
+          "txt_mirror_drive_id": "1Gusvs9RDAsDlKI4njiLlxi5jQGMu8AV6",
+          "bytes": 29720,
+          "chars": 25959,
+          "sha256": "6d404a64463fa8ec1cf90665623bca07edde96ed97e824e4751b347cbbe07061"
         },
         "clean": {
           "path": "v2/clean_v2.md",
           "drive_id": "1O7iYkpXgWZUMdRyA_QqIFOBQS5DvTcDH",
-          "bytes": 21881,
-          "chars": 14653,
-          "sha256": "ee532bd46df593dfd26f6091e41d7047f1462ca3c4f46c3ec285c30092c13277"
+          "txt_mirror_path": "v2/clean_v2.txt",
+          "txt_mirror_drive_id": "1l5X-mse54tWa_FfUEHcnQWwwFSR1sICI",
+          "bytes": 22688,
+          "chars": 15588,
+          "sha256": "89baeff2d262eafd331ec020bd53e3966c61eb566c0a3ad207b5ecc11229299f"
         },
         "generation": {
           "path": "v2/generation_v2.md",
           "drive_id": "1wefl5OAQCNj8HJouTh0Uukop7pG6sz25",
-          "bytes": 7662,
-          "chars": 4014,
-          "sha256": "0cbbfd34430bb4f9b5166c3a60ed0e7c6a346eb097bbd0ab55cba622c599a67d"
+          "txt_mirror_path": "v2/generation_v2.txt",
+          "txt_mirror_drive_id": "17BmvsvLX7XhsPmuYhGbF7Y32bfDshuUO",
+          "bytes": 7378,
+          "chars": 3660,
+          "sha256": "a0a7158b95c1d39dbf11bc9778b68164579fc1c3064d778ad4ef798887690eda"
         }
       },
+      "results": [
+        {
+          "run_id": "run-5d4549ae",
+          "path": "results/v2.0.1/run-5d4549ae_v2.0.1_prod-batch_356cases.xlsx",
+          "original_name": "语音直跑汇总-run-5d4549ae.xlsx",
+          "case_count": 356,
+          "purpose": "v2.0.1 生产直跑 356 例汇总（含原始语音、Stage 1 JSON、Stage 2 生成报告、正式报告）",
+          "sha256": "f7b5b333948c22f4256adfb5d9ee01879b42b8e03a3c77f21daf77d0b71e26df"
+        }
+      ],
+      "analyses": [
+        {
+          "run_id": "run-5d4549ae",
+          "path": "analyses/v2.0.1/run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md",
+          "created_at": "2026-12-13",
+          "summary": "v2.0.1 356 例生产直跑独立分析：定位中文连读复用错切（36处卵巢偏差）、阳性所见-正常结论临床矛盾（12例）、非阴道途径漏默认前位（10例）、ASR同音漏配（18+例）及外部手改因素。"
+        }
+      ],
       "changelog": [
-        "基于 audio/dtt template 13 份院内模板设计结构化中间协议 v2/schema_v2.json，替代开放文本 processed_text。",
-        "重构 v2/clean_v2.md 为「一、规则 / 二、正例 / 三、常见负例」三段式，体积缩减 76%，移除前后矛盾与副作用补丁。",
-        "基于结构化 JSON 大幅瘦身 v2/generation_v2.md（体积缩减 92%），移除所有开放文本交接锚点、空槽正则扫描与附件三档/甲乙分支解析补丁。"
+        "v2.0.1 (in-place patch): 修复 4 项与算法/后端交互契约的兼容性问题——(1) generation_v2.md 恢复 {voiceInfo} 占位符并清除 24 个伪占位符；(2) clean_v2.md 与 schema_v2.json 恢复外层 processed_text 包装；(3) 两份 Prompt 恢复精确顶层标题 ##任务要求 / ##任务说明 / ##输出格式；(4) 锁定 generation 输出键 findings / conclusion / thinkOut。",
+        "2026-12-13: 同步 Drive v2.0.1 资产至 GitHub 主分支并打 tag v2.0.1，归档 run-5d4549ae（356例）直跑结果与独立问题分析报告。"
       ]
+    },
+    "2.1.0": {
+      "status": "eval_archived_prompt_pending_sync",
+      "immutable": false,
+      "intermediate_format": "structured_json_wrapped (schema_v2.json 2.1.0)",
+      "released_at": "2026-12-11",
+      "artifacts": {
+        "notes": "Drive AG-Backend 已存在 2026-12-11 的 14 例回归评测表，但对应的 v2.1.0 Prompt/Schema 源文件尚未同步回本仓库或 Drive audio/v2/。建议基于 v2.0.1 356 例分析结论合并发布统一的新版（如 v2.2.0）。"
+      },
+      "results": [
+        {
+          "run_id": "run-91d8a41d",
+          "path": "results/v2.1.0/run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx",
+          "original_name": "语音直跑汇总-run-91d8a41d-v2.1.0对比评测.xlsx",
+          "drive_id": "1Ax_MYJ1_EmEnFyVeaWGB6I73bFSpA-H-",
+          "case_count": 14,
+          "purpose": "v2.1.0 vs v2.0.0 vs v1.0.0 14 例回归对比评测（验证肌瘤联动、size_qualifier、切口定位、O-RADS 标点）",
+          "sha256": "7848916c0cc889d20dfaee5657d10bf7c285f2ff85add4124bdc3dd81fc0b95b"
+        }
+      ],
+      "analyses": []
     }
   }
 }

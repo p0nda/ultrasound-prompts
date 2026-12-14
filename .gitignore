@@ -32,6 +32,7 @@ Thumbs.db
 # Large binaries, audio, spreadsheets, and local eval dumps
 # (Archive non-Git binaries & eval workbooks to Google Drive AG-Backend/projects/ultrasound-prompts/artifacts/)
 *.xlsx
+!results/**/*.xlsx
 *.xls
 *.csv
 *.parquet
