@@ -1,7 +1,7 @@
 {
-  "manifest_version": "1.4.0",
+  "manifest_version": "1.5.0",
   "project": "gynecological-ultrasound-voice-pipeline",
-  "active_version": "3.0.1",
+  "active_version": "3.0.2",
   "drive_root_folder_id": "1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3",
   "git_repo_path": "/home/antigravity/p0nda/ultrasound-prompts",
   "interface_contracts": {
@@ -367,8 +367,8 @@
       ]
     },
     "3.0.1": {
-      "status": "active",
-      "immutable": false,
+      "status": "superseded_tagged",
+      "immutable": true,
       "git_tag": "v3.0.1",
       "intermediate_format": "lightweight_block_markdown_with_thinkout ({\"thinkOut\":\"...\",\"processed_text\":\"【板块】...\"})",
       "released_at": "2026-12-14",
@@ -427,6 +427,43 @@
         "v3.0.1 (围绕 run-5fadfea2 356例评测全面修复 Stage 1 漏槽/连读错切与 Stage 2 空结论/非标词表):",
         "1) 协议与 Stage 1 (v3/doc_spec_v3.md + v3/clean_v3.md): 升级为高召回整合提炼（宁全勿漏，废除“无法确认宁可省略”），新增前置 thinkOut 草稿字段（先做 [数切] 中文分格与 [5项] 全篇核对、后输出 processed_text）；提炼合并 clean_v1 经356例验证的通用规则（宫颈全篇先扫防逆序跳槽、内膜X环有拆字、无标签单值队列与有环孤字、结论后补报回捞、单层分离与子宫三分、精准单径改口替换、跨问诊三径拼接、附件三径计数对账+多卵巢/多乱找怪音节兜底、卵泡2到50个左右拆解、同音热词表及碎片结论合并）并以规则+6正例+12负例呈现。",
         "2) Stage 2 (v3/generation_v3.md): 引入 13 份 DTT + schema_v2.json 受控词表与槽位净化（禁子宫回声填质地/饱满、禁结论词回流所见、单径改写直径Xmm禁写大小Xmm、隐约见严格单冒号、严格子宫三径保序禁降序重排）；彻底禁泄【其他盆腔所见】等上游块名与【盆腔积液】：有；强制零空结论（严禁覆写子宫质地欠均等非空提示、无【超声提示】时正常写标准句、阳性按DTT词表保守归纳禁留空），统一（O-RADS：X类）无空格且去碎片断行，保留反肌瘤强联动防过拟合守卫。"
+      ]
+    },
+    "3.0.2": {
+      "status": "active",
+      "immutable": false,
+      "git_tag": "v3.0.2",
+      "intermediate_format": "lightweight_block_markdown_with_thinkout ({\"thinkOut\":\"...\",\"processed_text\":\"【板块】...\"})",
+      "released_at": "2026-12-15",
+      "artifacts": {
+        "doc_spec": {
+          "path": "v3/doc_spec_v3.md",
+          "txt_mirror_path": "v3/doc_spec_v3.txt",
+          "bytes": 5247,
+          "chars": 2377,
+          "sha256": "00ca90b3043f82f23329fbd541f1e865c87d46f68391f8ef91964c9aab0b7ab6"
+        },
+        "clean": {
+          "path": "v3/clean_v3.md",
+          "txt_mirror_path": "v3/clean_v3.txt",
+          "bytes": 21064,
+          "chars": 9754,
+          "sha256": "e2affafae5eb2f241777dd0eb89d976db59340505b80058db420b703eb742767"
+        },
+        "generation": {
+          "path": "v3/generation_v3.md",
+          "txt_mirror_path": "v3/generation_v3.txt",
+          "bytes": 14058,
+          "chars": 6348,
+          "sha256": "0cde518b3893ad41cf7c1a5a9c0f5eb6f21c1a6f73d94a295d619835131c643c"
+        }
+      },
+      "results": [],
+      "analyses": [],
+      "changelog": [
+        "v3.0.2 (收敛单一常规模板 + 补齐顺序流生理范围归类与结论防加戏/防空槽):",
+        "1) Stage 1 (v3/clean_v3.md + v3/doc_spec_v3.md): 建立常规指标清单+医生口述顺序流+医学常识生理区间（内膜1~20mm、宫颈18~45mm、卵巢10~55mm）自动归类规则（解决序号14/15/20无标签漏槽与吞数）；同指标连报两串三径且无改口词时自动顺延对侧卵巢（解决序号26）；thinkOut 强制全量中文串（含不含十的纯汉字串如三四三二三二）逐字竖线切三组防视觉倒置与复用错切（解决序号61/135）；彻底过滤问诊疑问句（如序号7水上结构）、执行撤销指令（如序号37就不要了）、收拢无引导词收尾诊断原话（如序号6子宫妊娠状态、序号29双髂窝少量积液/混合块），并区分排版指令不误判IUD、回声统一写全称不均匀。",
+        "2) Stage 2 (v3/generation_v3.md): 收敛为单一常规模板（移除双子宫/窦卵泡底板路由）；死守零空槽与零0mm（缺宫颈/缺某侧卵巢直接省略，解决7例P0）；明确不均->不均匀映射并保分布补充（解决序号95等4+例P1）；支持妊娠状态简写与保底结论；结论严格执行“有【超声提示】一条不多一条不少、严禁加戏或覆写；无【超声提示】仅对显性病变保守归纳，绝不对盆腔积液/常规卵泡/边界不清/在位IUD乱造阳性”。"
       ]
     }
   }

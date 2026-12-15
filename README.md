@@ -23,10 +23,10 @@ ultrasound-prompts/
 ├── scripts/
 │   ├── evaluate_batch.py                                        # 356 例纯事实对比评测（含ASR缺失归因）与 Excel 生成脚本
 │   └── validate_prompts.py                                      # v2/v3 接口契约、.txt 镜像、示例与兼容性校验脚本
-├── v3/                                                          # 当前活跃主版本（v3.0.1：高召回 thinkOut 草稿 + DTT规范化零空结论）
+├── v3/                                                          # 当前活跃主版本（v3.0.2：单一常规模板 + 顺序流生理校验 + 零加戏零空槽）
 │   ├── doc_spec_v3.md / doc_spec_v3.txt                         # 轻量解剖分块中间文档规范（含 thinkOut + processed_text）
-│   ├── clean_v3.md / clean_v3.txt                               # Stage 1 Clean Prompt（21.5 KB，高召回提炼 + 补丁山精华规则）
-│   └── generation_v3.md / generation_v3.txt                     # Stage 2 Generation Prompt（14.3 KB，DTT受控词表 + 零空结论）
+│   ├── clean_v3.md / clean_v3.txt                               # Stage 1 Clean Prompt（21.1 KB，顺序流+生理范围+全量逐字分格）
+│   └── generation_v3.md / generation_v3.txt                     # Stage 2 Generation Prompt（14.1 KB，单一常规模板+严控结论+零空槽）
 ├── v2/                                                          # 已归档主版本（v2.2.0 冻结快照）
 │   ├── schema_v2.json / schema_v2.txt
 │   ├── clean_v2.md / clean_v2.txt
@@ -66,7 +66,8 @@ ultrasound-prompts/
 | `v2.1.0` | eval_archived | — | Drive `AG-Backend` 仅评测表 | [`run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx`](results/v2.1.0/run-91d8a41d_v2.1.0_vs_v2.0.0_eval_14cases.xlsx) | 内嵌于评测表 Sheet 2 |
 | `v2.2.0` | archived | `v2.2.0` | `v2/`（已冻结） | — | — |
 | `v3.0.0` | superseded | `v3.0.0` | `git checkout v3.0.0 -- v3/` | [`run-5fadfea2_v3.0.0_prod-batch_356cases.xlsx`](results/v3.0.0/run-5fadfea2_v3.0.0_prod-batch_356cases.xlsx)<br>[`run-5fadfea2-vs-f4677e31_v3.0.0_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v3.0.0/run-5fadfea2-vs-f4677e31_v3.0.0_vs_v1.0.0_effect_diff_356cases.xlsx)<br>[`run-5fadfea2-vs-5d4549ae_v3.0.0_vs_v2.0.1_effect_diff_356cases.xlsx`](results/v3.0.0/run-5fadfea2-vs-5d4549ae_v3.0.0_vs_v2.0.1_effect_diff_356cases.xlsx) | [`dtt_and_356gt_template_strategy_analysis.md`](analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md)<br>[`run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md`](analyses/v3.0.0/run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md) |
-| `v3.0.1` | **active** | `v3.0.1` | `v3/`（当前工作树：**无 Harness 已超越 `v1.0.0`**） | [`run-fac52aad_v3.0.1_prod-batch_356cases.xlsx`](results/v3.0.1/run-fac52aad_v3.0.1_prod-batch_356cases.xlsx)<br>[`run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx) | [`run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md`](analyses/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md) |
+| `v3.0.1` | superseded | `v3.0.1` | `git checkout v3.0.1 -- v3/`（无 Harness 首次超越 `v1.0.0`） | [`run-fac52aad_v3.0.1_prod-batch_356cases.xlsx`](results/v3.0.1/run-fac52aad_v3.0.1_prod-batch_356cases.xlsx)<br>[`run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx) | [`run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md`](analyses/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md) |
+| `v3.0.2` | **active** | `v3.0.2` | `v3/`（当前工作树：单一常规模板 + 顺序流生理校验 + 零加戏零空槽） | 待用户在 356 例跑批验证（仅对比 `v1.0.0`） | 基于 `run-fac52aad` 逐例复盘迭代 |
 
 ## 常用校验与对比命令
 
