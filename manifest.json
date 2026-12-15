@@ -395,8 +395,34 @@
           "sha256": "1306ab82f1cc03e7ba3b369c56452027c9ff309124001bbbbcbbd278e9125429"
         }
       },
-      "results": [],
-      "analyses": [],
+      "results": [
+        {
+          "run_id": "run-fac52aad",
+          "path": "results/v3.0.1/run-fac52aad_v3.0.1_prod-batch_356cases.xlsx",
+          "original_name": "语音直跑汇总-run-fac52aad.xlsx",
+          "case_count": 356,
+          "purpose": "v3.0.1 生产直跑 356 例汇总（Stage 2 零失败、零空结论；仅序号81出现1例Stage 1超时）",
+          "sha256": "fe4d59193a4c8c3262e7e0bcffa84d5d71e17e954e68060f17a684c33bf851e1"
+        },
+        {
+          "run_id": "run-fac52aad-vs-f4677e31",
+          "path": "results/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx",
+          "case_count": 356,
+          "effect_diff_count": 177,
+          "p0_affected_cases": 96,
+          "purpose": "v3.0.1 vs v1.0.0 356例纯事实效果差异明细（含177条效果不同条目、96例P0失误逐条溯源）",
+          "sha256": "5dfc605e6e4ea62f5158e168c6a38beae9ed9ea4c27d6dcf365213d042c50a10"
+        }
+      ],
+      "analyses": [
+        {
+          "run_id": "run-fac52aad-vs-f4677e31",
+          "path": "analyses/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md",
+          "created_at": "2026-12-15",
+          "summary": "v3.0.1 vs v1.0.0 356例全量纯事实对比：无Harness达成/goal！全量胜率91(25.6%) vs 80(22.5%)、核心P0+P1胜率71 vs 70、总P0 131 vs 140(-9)、可控P0 99 vs 112(-13)、加权分1120 vs 1130；并定位4处可进一步拉大优势的轻量收口点。",
+          "sha256": "069250a12937c36762726a95654f69e144eeda295511c31ac76503d6fe88ba10"
+        }
+      ],
       "changelog": [
         "v3.0.1 (围绕 run-5fadfea2 356例评测全面修复 Stage 1 漏槽/连读错切与 Stage 2 空结论/非标词表):",
         "1) 协议与 Stage 1 (v3/doc_spec_v3.md + v3/clean_v3.md): 升级为高召回整合提炼（宁全勿漏，废除“无法确认宁可省略”），新增前置 thinkOut 草稿字段（先做 [数切] 中文分格与 [5项] 全篇核对、后输出 processed_text）；提炼合并 clean_v1 经356例验证的通用规则（宫颈全篇先扫防逆序跳槽、内膜X环有拆字、无标签单值队列与有环孤字、结论后补报回捞、单层分离与子宫三分、精准单径改口替换、跨问诊三径拼接、附件三径计数对账+多卵巢/多乱找怪音节兜底、卵泡2到50个左右拆解、同音热词表及碎片结论合并）并以规则+6正例+12负例呈现。",
