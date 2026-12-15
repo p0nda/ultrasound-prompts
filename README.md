@@ -25,7 +25,7 @@ ultrasound-prompts/
 │   └── validate_prompts.py                                      # v2/v3 接口契约、.txt 镜像、示例与兼容性校验脚本
 ├── v3/                                                          # 当前活跃主版本（v3.0.2：单一常规模板 + 顺序流生理校验 + 零加戏零空槽）
 │   ├── doc_spec_v3.md / doc_spec_v3.txt                         # 轻量解剖分块中间文档规范（含 thinkOut + processed_text）
-│   ├── clean_v3.md / clean_v3.txt                               # Stage 1 Clean Prompt（21.1 KB，顺序流+生理范围+全量逐字分格）
+│   ├── clean_v3.md / clean_v3.txt                               # Stage 1 Clean Prompt（22.6 KB，顺序流+生理范围+全量逐字分格）
 │   └── generation_v3.md / generation_v3.txt                     # Stage 2 Generation Prompt（14.1 KB，单一常规模板+严控结论+零空槽）
 ├── v2/                                                          # 已归档主版本（v2.2.0 冻结快照）
 │   ├── schema_v2.json / schema_v2.txt

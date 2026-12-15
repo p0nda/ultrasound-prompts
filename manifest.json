@@ -446,9 +446,9 @@
         "clean": {
           "path": "v3/clean_v3.md",
           "txt_mirror_path": "v3/clean_v3.txt",
-          "bytes": 21064,
-          "chars": 9754,
-          "sha256": "e2affafae5eb2f241777dd0eb89d976db59340505b80058db420b703eb742767"
+          "bytes": 23092,
+          "chars": 10702,
+          "sha256": "4a6216067aa4daa43378113ed510c658214c23195d30cdc0496fdfa7db4a7f57"
         },
         "generation": {
           "path": "v3/generation_v3.md",
