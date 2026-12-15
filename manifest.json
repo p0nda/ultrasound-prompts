@@ -458,8 +458,34 @@
           "sha256": "0cde518b3893ad41cf7c1a5a9c0f5eb6f21c1a6f73d94a295d619835131c643c"
         }
       },
-      "results": [],
-      "analyses": [],
+      "results": [
+        {
+          "run_id": "run-ea7c1b1d",
+          "path": "results/v3.0.2/run-ea7c1b1d_v3.0.2_prod-batch_356cases.xlsx",
+          "original_name": "语音直跑汇总-run-ea7c1b1d.xlsx",
+          "case_count": 356,
+          "purpose": "v3.0.2 生产直跑 356 例汇总（Stage 2 零失败、零空结论；序号79/301出现2例Stage 1超时）",
+          "sha256": "4dcd35f3f25a1429a22908dce6d5b33f76d342dc2016483b8b5869af93c73156"
+        },
+        {
+          "run_id": "run-ea7c1b1d-vs-f4677e31",
+          "path": "results/v3.0.2/run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_effect_diff_356cases.xlsx",
+          "case_count": 356,
+          "effect_diff_count": 202,
+          "p0_affected_cases": 118,
+          "purpose": "v3.0.2 vs v1.0.0 356例纯事实效果差异明细（含202条效果不同条目、118例P0失误逐条溯源）",
+          "sha256": "d3dad4dc1af7ee100ddf4886aa06c161abd675f6d74c03cec37b73c93783bff4"
+        }
+      ],
+      "analyses": [
+        {
+          "run_id": "run-ea7c1b1d-vs-f4677e31",
+          "path": "analyses/v3.0.2/run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_analysis_356cases.md",
+          "created_at": "2026-12-15",
+          "summary": "v3.0.2 vs v1.0.0 356例纯事实对比：核心测值防漏创历史最佳（宫颈缺失13→8、右卵巢缺失14→7、左卵巢缺失11→8、0mm清零，上轮11个追踪病例全部修复）；但因4处新规则措辞副作用（未暴露被当空槽误删+33 P1、顺序流右/左卵巢压迫致独立病灶错写卵巢+11 P0、回声不均误匹配内膜+17 P1、照搬原话致未见明显异常未归一+11 P1）拖累整体胜率至67 vs 124。",
+          "sha256": "4e3735f09856b8df44364b7680f0a9da9b7f6312bea4e79ee73795fe36322494"
+        }
+      ],
       "changelog": [
         "v3.0.2 (收敛单一常规模板 + 补齐顺序流生理范围归类与结论防加戏/防空槽):",
         "1) Stage 1 (v3/clean_v3.md + v3/doc_spec_v3.md): 建立常规指标清单+医生口述顺序流+医学常识生理区间（内膜1~20mm、宫颈18~45mm、卵巢10~55mm）自动归类规则（解决序号14/15/20无标签漏槽与吞数）；同指标连报两串三径且无改口词时自动顺延对侧卵巢（解决序号26）；thinkOut 强制全量中文串（含不含十的纯汉字串如三四三二三二）逐字竖线切三组防视觉倒置与复用错切（解决序号61/135）；彻底过滤问诊疑问句（如序号7水上结构）、执行撤销指令（如序号37就不要了）、收拢无引导词收尾诊断原话（如序号6子宫妊娠状态、序号29双髂窝少量积液/混合块），并区分排版指令不误判IUD、回声统一写全称不均匀。",

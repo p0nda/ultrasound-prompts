@@ -42,9 +42,12 @@ ultrasound-prompts/
 │   │   ├── run-5fadfea2_v3.0.0_prod-batch_356cases.xlsx
 │   │   ├── run-5fadfea2-vs-f4677e31_v3.0.0_vs_v1.0.0_effect_diff_356cases.xlsx
 │   │   └── run-5fadfea2-vs-5d4549ae_v3.0.0_vs_v2.0.1_effect_diff_356cases.xlsx
-│   └── v3.0.1/
-│       ├── run-fac52aad_v3.0.1_prod-batch_356cases.xlsx
-│       └── run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx
+│   ├── v3.0.1/
+│   │   ├── run-fac52aad_v3.0.1_prod-batch_356cases.xlsx
+│   │   └── run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx
+│   └── v3.0.2/
+│       ├── run-ea7c1b1d_v3.0.2_prod-batch_356cases.xlsx
+│       └── run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_effect_diff_356cases.xlsx
 └── analyses/                                                    # 按版本归档的诊断、架构分析与对比报告
     ├── v2.0.1/
     │   ├── run-5d4549ae_v2.0.1_inconsistency_analysis_356cases.md
@@ -52,8 +55,10 @@ ultrasound-prompts/
     ├── v3.0.0/
     │   ├── dtt_and_356gt_template_strategy_analysis.md
     │   └── run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md
-    └── v3.0.1/
-        └── run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md
+    ├── v3.0.1/
+    │   └── run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md
+    └── v3.0.2/
+        └── run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_analysis_356cases.md
 ```
 
 ## 版本资产矩阵
@@ -67,7 +72,7 @@ ultrasound-prompts/
 | `v2.2.0` | archived | `v2.2.0` | `v2/`（已冻结） | — | — |
 | `v3.0.0` | superseded | `v3.0.0` | `git checkout v3.0.0 -- v3/` | [`run-5fadfea2_v3.0.0_prod-batch_356cases.xlsx`](results/v3.0.0/run-5fadfea2_v3.0.0_prod-batch_356cases.xlsx)<br>[`run-5fadfea2-vs-f4677e31_v3.0.0_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v3.0.0/run-5fadfea2-vs-f4677e31_v3.0.0_vs_v1.0.0_effect_diff_356cases.xlsx)<br>[`run-5fadfea2-vs-5d4549ae_v3.0.0_vs_v2.0.1_effect_diff_356cases.xlsx`](results/v3.0.0/run-5fadfea2-vs-5d4549ae_v3.0.0_vs_v2.0.1_effect_diff_356cases.xlsx) | [`dtt_and_356gt_template_strategy_analysis.md`](analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md)<br>[`run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md`](analyses/v3.0.0/run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md) |
 | `v3.0.1` | superseded | `v3.0.1` | `git checkout v3.0.1 -- v3/`（无 Harness 首次超越 `v1.0.0`） | [`run-fac52aad_v3.0.1_prod-batch_356cases.xlsx`](results/v3.0.1/run-fac52aad_v3.0.1_prod-batch_356cases.xlsx)<br>[`run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_effect_diff_356cases.xlsx) | [`run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md`](analyses/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md) |
-| `v3.0.2` | **active** | `v3.0.2` | `v3/`（当前工作树：单一常规模板 + 顺序流生理校验 + 零加戏零空槽） | 待用户在 356 例跑批验证（仅对比 `v1.0.0`） | 基于 `run-fac52aad` 逐例复盘迭代 |
+| `v3.0.2` | **active** | `v3.0.2` | `v3/`（当前工作树：单一常规模板 + 顺序流生理校验 + 零加戏零空槽） | [`run-ea7c1b1d_v3.0.2_prod-batch_356cases.xlsx`](results/v3.0.2/run-ea7c1b1d_v3.0.2_prod-batch_356cases.xlsx)<br>[`run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_effect_diff_356cases.xlsx`](results/v3.0.2/run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_effect_diff_356cases.xlsx) | [`run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_analysis_356cases.md`](analyses/v3.0.2/run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_analysis_356cases.md) |
 
 ## 常用校验与对比命令
 

@@ -137,6 +137,7 @@ def check_no_orads_period_nitpick():
         ROOT / "analyses/v3.0.0/dtt_and_356gt_template_strategy_analysis.md",
         ROOT / "analyses/v3.0.0/run-5fadfea2_v3.0.0_vs_v1.0.0_and_v2.0.1_analysis_356cases.md",
         ROOT / "analyses/v3.0.1/run-fac52aad-vs-f4677e31_v3.0.1_vs_v1.0.0_analysis_356cases.md",
+        ROOT / "analyses/v3.0.2/run-ea7c1b1d-vs-f4677e31_v3.0.2_vs_v1.0.0_analysis_356cases.md",
     ]
     for t in targets:
         txt = t.read_text(encoding="utf-8")
