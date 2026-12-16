@@ -50,4 +50,10 @@ tmp/
 scratch/
 *.log
 
+# Local runtime platform state (contains API keys, hospital templates, eval runs)
+data/*
+!data/.gitkeep
+!data/models.example.json
+eval-runs/
+
 # NOTE: .planning/ (official @opengsd/gsd-core) is intentionally tracked in Git as the single source of truth alongside code.
