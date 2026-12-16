@@ -2,69 +2,64 @@
 
 ## What This Is
 
-`ultrasound-prompts`（`gynecological-ultrasound-voice-pipeline`）是面向妇科超声语音直报场景的提示词与结构化中间协议工程化项目。项目通过两阶段流水线（`v2/clean_v2.md` 结构化提取 → `v2/schema_v2.json` 强约束中间表示 → `v2/generation_v2.md` 院内报告渲染），将超声医生口述经 ASR 转写的文本高保真转换为符合院内 13 份 DTT 模板规范的超声所见（`findings`）与超声提示（`conclusion`）。
+`ultrasound-prompts`（`gynecological-ultrasound-voice-pipeline`）是面向妇科超声语音直报场景的提示词工程、轻量中间协议与批量评测项目。当前活跃两阶段流水线为 **Stage 1（`v3/clean_v3.md` `v3.1.0` 去刚性轻量解剖分块提炼）→ Stage 2（`v4/generation_v4.md` `v4.0.0` 内置医院《常规不含卵泡》25 域文本化下拉模板填空）**，在不使用外挂 Harness 的前提下，将妇科超声医生口述经 ASR 转写的文本高保真转换为院内标准超声所见（`findings`）与超声提示（`conclusion`）。
 
 ## Core Value
 
-在不脑补未口述测量值与不擅自推论临床诊断的前提下，将妇科超声口述高保真、零空槽地转换为符合院内 13 份 DTT 模板规范的结构化报告。
+在不脑补未口述测量值、不擅自推论临床诊断、不依赖外挂 Harness 的前提下，通过纯 Prompt 流水线将妇科超声口述高保真、零空槽地转换为符合医院《常规不含卵泡》模板规范的正式报告，并在 356 例生产批量纯事实评测中稳定超越初版 `v1.0.0`。
 
 ## Requirements
 
 ### Validated
 
-- ✓ **结构化中间协议 (`v2/schema_v2.json`)** — 基于 `audio/dtt template/` 13 份院内模板提炼 JSON Schema Draft 2020-12（13 顶层域 + 3 `$defs`）— v2.0.0
-- ✓ **两阶段提示词重构 (`v2/clean_v2.md`, `v2/generation_v2.md`)** — Clean 缩减 76%（三段式：规则/正例/负例），Generation 缩减 92%，移除 v1 中 6 类历史矛盾补丁 — v2.0.0
-- ✓ **SemVer 2.0.0 版本清单 (`manifest.json`, `README.md`)** — 冻结 v1.0.0 原始资产，登记 v2.0.0 SHA-256 校验和与 Drive 映射 — v2.0.0
-- ✓ **GitHub 私有仓库与 `AG-Backend` 归档基座** — 建库 `p0nda/ultrasound-prompts` 并建立 Google Drive `AG-Backend/projects/ultrasound-prompts/` 单向归档 — Phase 1
+- ✓ **v2.x 结构化 Schema 探索与归档（`v2.0.0` → `v2.0.1` → `v2.2.0`）** — 完成重型 JSON Schema (`v2/schema_v2.json`) 路线验证并冻结归档 `v2/` — Milestone v2
+- ✓ **356 例纯事实对比评测引擎（`scripts/evaluate_batch.py`）与自动契约校验（`scripts/validate_prompts.py`）** — 聚焦真实临床事实、数值完整性与病灶/结论零丢失，将 `宫颈长度缺失` 纳入 P0，区分 `Prompt 可控` 与 `ASR 原文缺失`，杜绝非事实标点吹毛求疵 — Milestone v2/v3
+- ✓ **v3 轻量解剖分块协议（`v3/doc_spec_v3.md`）与无 Harness 首次超越 `v1.0.0`（`v3.0.1`）** — 在 356 例生产批量上 `v3.0.1` 全量事实胜率 91 vs 80（+11 例）、总 P0 131 vs 140（-9）、Prompt 可控 P0 99 vs 112（-13，-11.6%），达成 `/goal` — Milestone v3
+- ✓ **单一常规模板规范确认与 `v3.0.2` 副作用深挖** — 确认所有报告均基于《常规不含卵泡》单一模板；通过 `v3.0.2`（`run-ea7c1b1d`）验证测值防漏创历史最佳，并定位 122B 模型在“高密度刚性铁律”下发生规则踩踏与浅层关键词触发的深层成因 — Milestone v3
+- ✓ **Stage 1 去刚性原则化重构（`v3.1.0`）** — 将 `v3/clean_v3.md` 绝对化强约束词从 33 降至 0，取消强制 5 项打勾，让 `thinkOut` 专注中文连读数字切分，保留全部 8 个正例与实战经验资产 — Milestone v3
+- ✓ **Stage 2 升级 `v4.0.0`（`v4/generation_v4.md`）：内置 25 域医院下拉模板** — 解析 `常规不含卵泡_full.dtt` 全部 25 个下拉/输入域文本化内嵌为 `[下拉: ...]` / `[填数]` 底稿，彻底解除对外部 `{templateInfo}` 与原始 `.dtt` 传入的依赖 — Milestone v4
+- ✓ **SemVer 2.0.0 全版本资产管理（`manifest.json`、`README.md`、Git tags）** — 统一归档 `v1.0.0` 至 `v4.0.0` 的 Prompt、`.txt` 镜像、356 例跑批结果与对比分析报告 — Ongoing
 
 ### Active
 
-- [ ] **自动化 Schema 与 Manifest 校验工具** — 本地一键验证 `v2/schema_v2.json` 语法合法性与 `manifest.json` 校验和一致性
-- [ ] **基于 `run-91d8a41d` 的端到端回归评测流水线** — 批量运行 v2 Clean + Generation，对比 v1 输出量化准确率、空槽率与结论忠实度
-- [ ] **长尾 DTT 模板回归与 v2.x 边界迭代** — 覆盖双子宫、宫颈癌、输卵管积水、多普勒等 13 份模板并原地迭代 `v2/*`
-- [ ] **自动化发布与 Drive 同步** — 一键更新 `manifest.json`、打 Git tag 并通过 `gdrive mutate update` 同步至 `audio/v2/`
+- [ ] **`v3.1.0` + `v4.0.0` 356 例生产跑批与 `v1.0.0` 基线对比评测** — 验证去刚性 Stage 1 + 内置下拉模板 Stage 2 在无 Harness 下进一步拉大对 `v1.0.0` 的领先优势
+- [ ] **持续压降卵巢连读错切与剩余 Prompt 可控 P0** — 基于 `v4.0.0` 跑批结果评估是否需要进一步优化数字切分或轻量化规则
 
 ### Out of Scope
 
-- **上游 ASR 声学/语言模型训练** — 本项目仅在 Clean 阶段做有界语义同音容错，不修改 ASR 引擎。
-- **修改 v1.0.0 历史原始文件** — Google Drive `audio/` 中的 `clean.md`、`generation.md`、`dtt template/` 与 `语音直跑汇总-run-91d8a41d.xlsx` 永久冻结只读，保障基线可追溯。
-- **从超声所见自动推断临床诊断** — 严格遵守院内医疗安全约束，结论仅忠实输出医生口述内容。
-- **非妇科超声（产科/腹部/心脏/浅表等）** — 暂不纳入当前 v2.x 里程碑。
+- **上游 ASR 声学/语言模型训练** — 本项目仅在 Stage 1 做有界同音容错，不修改 ASR 引擎。
+- **修改 v1.0.0 历史原始文件** — Google Drive `audio/primary/` 与 `audio/dtt template/` 永久冻结只读，保障基线可追溯。
+- **多模板动态路由（双子宫/窦卵泡等独立底板切换）** — 用户已明确当前生产报告全部基于《常规不含卵泡》单一模板生成。
+- **外挂代码 Harness 后处理** — 当前 `/goal` 要求纯 Prompt 路线下直接超越初版 `v1.0.0`。
+- **非事实标点/空格风格纠偏（如 O-RADS 句号位置）** — 评测与迭代严格聚焦真实临床事实。
 
 ## Context
 
-- **代码与资产现状**：仓库共 5 个核心受控文件（`v2/schema_v2.json` 421 行、`v2/clean_v2.md` 424 行、`v2/generation_v2.md` 99 行、`manifest.json` 86 行、`README.md` 31 行），全部 SHA-256 已与 `manifest.json` 校验一致。
-- **历史 `.gsd/` 文档保留**：仓库保留了此前接入生成的 `.gsd/` 文档，自本次起以官方 `@opengsd/gsd-core` 的 `.planning/` 作为唯一活跃规划与状态目录。
-- **已知技术债**：
-  1. 尚无可执行脚本批量验证 v2 在 `语音直跑汇总-run-91d8a41d.xlsx` 上的实际表现；
-  2. `manifest.json` 的 `sha256` / `bytes` / `chars` 需手工维护，易出错；
-  3. Google Drive `audio/dtt template/` 存在疑似重复文件 `常规不含卵泡_2026-09-20 (1).dtt` 与 `常规不含卵泡_2026-09-20.dtt`。
+- **当前活跃流水线**：
+  - Stage 1：`v3/clean_v3.md` / `.txt`（`v3.1.0`，19.8 KB，8 正例，0 条强硬禁令词）
+  - Stage 2：`v4/generation_v4.md` / `.txt`（`v4.0.0`，12.4 KB，内置 25 域下拉模板 + 2 正例，仅需 `{voiceInfo}`）
+  - 历史冻结：`v2/`（`v2.2.0` 冻结）、`v3/generation_v3.md`（保留历史）、各版本精确快照均可通过 Git tag (`v2.0.0` ~ `v4.0.0`) 检出。
+- **核心基准演进（356 例全量，统一 `宫颈长度缺失=P0` 口径，均与 `v1.0.0` `run-f4677e31` 对比）**：
+  - `v1.0.0` (`run-f4677e31`)：P0=140（可控 112），P1=148，P2=134，加权分=1130
+  - `v3.0.1` (`run-fac52aad`)：**P0=131（可控 99）**，全量胜率 **91 vs 80**，加权分 **1120**（无 Harness 首次超越 `v1.0.0`）
+  - `v3.0.2` (`run-ea7c1b1d`)：宫颈/双卵巢防漏创历史最佳，但因 4 条刚性规则措辞副作用回撤至 P0=158 / P1=221，直接催生 `v3.1.0` 去刚性重构与 `v4.0.0` 内置下拉模板架构。
 
 ## Constraints
 
-- **临床安全（零幻觉）**: 未口述字段必须填 `null` 或省略，严禁脑补数值与诊断；渲染阶段仅允许 7 个明确定义的科室默认域 — 医疗报告容错率为零。
-- **数据隐私**: 真实病例评测表（`*.xlsx`）、音频与原始 `.dtt` 禁止提交到 Git，仅存于 Google Drive `audio/` 及 `AG-Backend/projects/ultrasound-prompts/artifacts/` — 避免敏感数据进入 Git 历史。
-- **版本冻结规范**: 仅 MAJOR 破坏性升级新建版本目录（如 `v3/`），同主版本内原地修改 `v2/*` 并同步 `manifest.json` 与 Git tag — 保持 diff 清晰。
+- **临床安全（零幻觉、零空槽）**：未提及的测值字段整项省略，不留空槽或 `0mm`；`未暴露`/`未探及` 属有效临床状态必须保留；结论严禁臆造阳性，纯正常归模板标准句。
+- **评测纪律**：后续所有跑批对比仅与第一轮初版 `v1.0.0`（`run-f4677e31`）对比；所有病例引用统一使用 Excel A 列 `序号`。
+- **版本与镜像规范**：MAJOR 协议/模板架构变更建新目录（`v2/` → `v3/` → `v4/`），同主版本内原地迭代并同步 `.txt` 镜像、`manifest.json` 与 Git tag。
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| 采用 `v2/schema_v2.json` 替代开放文本 `processed_text` | 解耦提取与渲染，消除 6 类矛盾补丁并将 Prompt 体积缩减 76%–92% | ✓ Good |
-| 遵循 SemVer 2.0.0 与 v1 原始文件永久冻结 | 防止碎片副本堆积，保证历史基线可对比 | ✓ Good |
-| Git（代码 + `.planning/`）为单一真相源，Drive `AG-Backend` 为单向归档 | 跨端 `git pull` 零合并恢复上下文，大文件独立归档 | ✓ Good |
-| 升级为官方 `@opengsd/gsd-core` `.planning/` 规范 | 对齐最新 72-skill 生态与标准 Phase Loop（discuss/plan/execute/verify/ship） | — Pending |
-
-## Evolution
-
-This document evolves at phase transitions and milestone boundaries.
-
-**After each phase transition:**
-1. Requirements invalidated? → Move to Out of Scope with reason
-2. Requirements validated? → Move to Validated with phase reference
-3. New requirements emerged? → Add to Active
-4. Decisions to log? → Add to Key Decisions
-5. "What This Is" still accurate? → Update if drifted
+| 从 `v2` 重型 JSON Schema 转向 `v3` 轻量解剖分块文档 (`doc_spec_v3`) | 降低 Stage 1 结构化负担，显著提升高召回与防漏能力 | ✓ Good (`v3.0.1` 超越 `v1.0.0`) |
+| 统一采用单一《常规不含卵泡》模板，不做多模板路由 | 贴合医院实际生产报告习惯，避免模板切换错配 | ✓ Good |
+| 将 `宫颈长度缺失` 升级为 P0，评测剔除非事实标点差异 | 聚焦临床核心准确性，避免无效优化 | ✓ Good |
+| `v3.1.0` 去刚性原则化重构（大幅削减 `严禁/铁律` 密度、取消 5 项打勾） | 解决 Qwen-122B 在高密度强约束下的规则踩踏与浅层关键词触发 | — Pending (`v4` 联跑验证) |
+| `v4.0.0` 将解析后的 25 域下拉模板直接内嵌进 Stage 2 Prompt | 消除外部 `{templateInfo}` 缺失或传入原始 `.dtt` 的隐患，实现真正的模板填空 | — Pending (待跑批验证) |
+| Git（代码 + `.planning/` + 版本化分析/结果）为单一真相源，Drive `audio/` 与 `AG-Backend` 同步归档 | 跨端与云端一键恢复上下文，全版本可追溯 | ✓ Good |
 
 ---
-*Last updated: 2026-12-09 after @opengsd/gsd-core onboarding*
+*Last updated: 2026-12-16 after v3.1.0 & v4.0.0 architecture release and GSD sync*

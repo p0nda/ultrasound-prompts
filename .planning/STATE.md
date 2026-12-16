@@ -1,75 +1,57 @@
 ---
 gsd_state_version: '1.0'
-status: ready_to_plan
+status: ready_to_verify
 progress:
-  total_phases: 4
-  completed_phases: 1
-  total_plans: 6
-  completed_plans: 1
-  percent: 17
+  total_phases: 5
+  completed_phases: 4
+  total_plans: 10
+  completed_plans: 9
+  percent: 90
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-09)
+See: .planning/PROJECT.md (updated 2026-12-16)
 
-**Core value:** 在不脑补未口述测量值与不擅自推论临床诊断的前提下，将妇科超声口述高保真、零空槽地转换为符合院内 13 份 DTT 模板规范的结构化报告。
-**Current focus:** Phase 2 - Automated Validation & Evaluation Harness
+**Core value:** 无 Harness 纯 Prompt 路线下高保真、零空槽完成妇科超声语音到《常规不含卵泡》标准报告转换，并稳定超越 `v1.0.0`。
+**Current focus:** Phase 5 - `v3.1.0` + `v4.0.0` 356-Case Production Verification
 
 ## Current Position
 
-Phase: 2 of 4 (Automated Validation & Evaluation Harness)
-Plan: 0 of 2 in current phase
-Status: Ready to discuss / plan
-Last activity: 2026-12-09 — Completed @opengsd/gsd-core onboarding (`.planning/` + GitHub + `AG-Backend`)
+Phase: 5 of 5 (`v3.1.0` + `v4.0.0` 356-Case Production Verification)
+Plan: 0 of 1 in current phase
+Status: Ready for batch run (all prompts, docs, GitHub & Drive synced)
+Last activity: 2026-12-16 — Shipped `v3.1.0` (de-rigidified S1) + `v4.0.0` (embedded 25-field dropdown template S2), updated `.planning/`, synced GitHub + Drive
 
-Progress: [██░░░░░░░░] 17%
-
-## Performance Metrics
-
-**Velocity:**
-- Total plans completed: 1
-- Average duration: ~5 min
-- Total execution time: 0.1 hours
-
-**By Phase:**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| 1. Onboarding | 1 | 5 min | 5 min |
+Progress: [█████████░] 90%
 
 ## Accumulated Context
 
 ### Decisions
 
 Full decision log in `.planning/PROJECT.md`. Recent decisions:
-- [Phase 1]: Adopt official `@opengsd/gsd-core` `.planning/` as single active planning directory (tracked in Git alongside code; legacy `.gsd/` preserved).
-- [Phase 1]: Keep `v1.0.0` assets frozen on Google Drive `audio/`; archive `.planning/` snapshots & non-Git deliverables in `AG-Backend/projects/ultrasound-prompts/{planning,artifacts,sessions}`.
+- [Phase 3]: `v3.0.1` (`run-fac52aad`) achieved `/goal` without Harness (H2H 91 vs 80, P0 131 vs 140 vs `v1.0.0`); all future evaluations compare strictly against `v1.0.0` only.
+- [Phase 3]: All reports use the single standard template (`常规不含卵泡`); `宫颈长度缺失` is P0; zero non-factual punctuation nitpicks.
+- [Phase 3]: `v3.1.0` de-rigidified `clean_v3.md` (33 → 0 absolute prohibition words, removed mandatory 5-item checkbox) to fix Qwen-122B rule-collision & shallow trigger regressions seen in `v3.0.2`.
+- [Phase 4]: `v4.0.0` (`v4/generation_v4.md`) embeds the parsed 25-field `常规不含卵泡` dropdown template directly inside Stage 2 Prompt, removing external `{templateInfo}` / raw `.dtt` dependency.
 
 ### Pending Todos
 
-- Confirm Phase 2 evaluation target LLM/API, accuracy thresholds, and DTT template dedup handling before running `/gsd-plan-phase 2`.
+- Run 356-case production batch using `v3/clean_v3.txt` (`v3.1.0`) + `v4/generation_v4.txt` (`v4.0.0`) and evaluate strictly against `v1.0.0` (`run-f4677e31`).
 
 ### Blockers/Concerns
 
-- [Phase 2]: Target LLM API / credentials for running `run-91d8a41d` batch evaluation not yet specified by user.
-- [Phase 2]: `audio/dtt template/` contains both `常规不含卵泡_2026-09-20.dtt` and `常规不含卵泡_2026-09-20 (1).dtt` (read-only folder; handle deduplication in script).
-
-## Deferred Items
-
-| Category | Item | Status | Deferred At | Milestone |
-|----------|------|--------|-------------|-----------|
-| *(none)* | | | | |
+- Confirm whether production backend validates `{templateInfo}` placeholder presence for `v4/generation_v4.txt` (currently omitted since template is self-contained).
 
 ## Session Continuity
 
-Last session: 2026-12-09 23:07
-Stopped at: Phase 1 complete; ready for `/gsd-discuss-phase 2` or `/gsd-plan-phase 2`.
+Last session: 2026-12-16
+Stopped at: Phase 4 complete (`v3.1.0` + `v4.0.0` committed, tagged, pushed to GitHub, and archived to Google Drive `audio/` & `AG-Backend`).
 Resume file: None
 
 **Cloud & Repo Pointers:**
-- GitHub (Private): `https://github.com/p0nda/ultrasound-prompts`
-- Drive Source (`audio/`): `1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3`
+- GitHub (Private): `https://github.com/p0nda/ultrasound-prompts` (branch `main`, tags `v2.0.0` ~ `v4.0.0`)
+- Drive Source (`audio/`): `1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3` (frozen `primary/`, `dtt template/`; synced `v2/`, `v3/`, `v4/`, `manifest.json`, `README.md`)
 - Drive `AG-Backend`: `https://drive.google.com/drive/folders/1eFK_jn6Yqrfhd3I_L3-kjy_P7_tPeJa4` (`planning`: `1H8haUjAYVKZOcUZJWc3GS1QmvS_yU5AG`, `artifacts`: `1QCLfveaEklbf8ZMKtcAoB3ht1Zx-hNjC`, `sessions`: `1jvRxpiCJ8i57AXGG5Oqqw5o3jX8zBohT`)
