@@ -129,6 +129,34 @@ def check_v3():
     print(f"[PASS] v3/ validation OK (clean_v3.md={clean_bytes}B, generation_v3.md={gen_path.stat().st_size}B, {len(c_blocks)} clean examples, {len(g_blocks)} gen examples).")
 
 
+def check_v4():
+    v4_dir = ROOT / "v4"
+    pa, pb = v4_dir / "generation_v4.md", v4_dir / "generation_v4.txt"
+    assert pa.exists() and pb.exists(), "Missing v4 mirror pair: generation_v4.md / .txt"
+    assert sha256(pa) == sha256(pb), "v4 mirror mismatch: generation_v4.md != generation_v4.txt"
+
+    g_txt = pa.read_text(encoding="utf-8")
+    for req in ["##任务要求", "##任务说明", "##输出格式", "{voiceInfo}", "[下拉:", "[填数]", "findings", "conclusion", "thinkOut"]:
+        assert req in g_txt, f"generation_v4.md missing required token: {req}"
+    g_ph = sorted(set(re.findall(r"\{[^{}\":\s]+\}", split_non_json(g_txt))))
+    assert g_ph == ["{voiceInfo}"], f"generation_v4.md stray placeholders: {g_ph}"
+
+    g_blocks = extract_json_blocks(g_txt)
+    assert len(g_blocks) >= 2, f"Expected >= 2 json examples in generation_v4.md, got {len(g_blocks)}"
+    for idx, blk in enumerate(g_blocks, 1):
+        obj = json.loads(blk)
+        assert set(obj.keys()) == {"findings", "conclusion", "thinkOut"}, f"generation_v4 example {idx} keys mismatch"
+        assert len(obj["thinkOut"]) <= 40, f"generation_v4 example {idx} thinkOut too long: {len(obj['thinkOut'])}"
+        assert obj["conclusion"].strip() != "", f"generation_v4 example {idx} must not leave conclusion empty"
+        for bad in ["[下拉:", "[填数]", "<<锚点", "外侧无回声", "大小mm", "公分", "【其他盆腔所见】", "子宫回声：质地", "【盆腔积液】：有"]:
+            assert bad not in obj["findings"], f"generation_v4 example {idx} leaked disallowed token {bad}"
+        assert not re.search(r"卵巢[：:]\s*隐约见[：:]", obj["findings"]), f"generation_v4 example {idx} leaked double colon 隐约见"
+        assert not re.search(r"O-RADS[：:]\s*\d+\s+类", obj["conclusion"]), f"generation_v4 example {idx} has space in O-RADS"
+
+    assert "不因存在肌瘤而擅自改为" in g_txt, "generation_v4.md missing explicit anti-overfitting myoma guard"
+    print(f"[PASS] v4/ validation OK (generation_v4.md={pa.stat().st_size}B, {len(g_blocks)} gen examples, self-contained dropdown template).")
+
+
 def check_no_orads_period_nitpick():
     targets = [
         ROOT / "scripts/evaluate_batch.py",
@@ -151,8 +179,9 @@ def main():
     validator = jsonschema.Draft202012Validator(schema)
     check_v2(validator)
     check_v3()
+    check_v4()
     check_no_orads_period_nitpick()
-    print("\nALL v2 & v3 VALIDATIONS PASSED.")
+    print("\nALL v2, v3 & v4 VALIDATIONS PASSED.")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 {
-  "manifest_version": "1.6.0",
+  "manifest_version": "1.7.0",
   "project": "gynecological-ultrasound-voice-pipeline",
-  "active_version": "3.1.0",
+  "active_version": "4.0.0",
   "drive_root_folder_id": "1luAgHAWtzXXD3HnFsx3x6pwZ41U5eWp3",
   "git_repo_path": "/home/antigravity/p0nda/ultrasound-prompts",
   "interface_contracts": {
@@ -35,6 +35,22 @@
         "{templateInfo}",
         "{voiceInfo}"
       ],
+      "output_json_keys": [
+        "findings",
+        "conclusion",
+        "thinkOut"
+      ]
+    },
+    "generation_v4": {
+      "section_headers": [
+        "##任务要求",
+        "##任务说明",
+        "##输出格式"
+      ],
+      "input_placeholders": [
+        "{voiceInfo}"
+      ],
+      "embedded_template": "常规不含卵泡_full.dtt (25个下拉/输入域文本化内嵌，不依赖外部 {templateInfo})",
       "output_json_keys": [
         "findings",
         "conclusion",
@@ -493,7 +509,7 @@
       ]
     },
     "3.1.0": {
-      "status": "active",
+      "status": "active_stage1",
       "immutable": false,
       "git_tag": "v3.1.0",
       "intermediate_format": "lightweight_structured_doc (doc_spec_v3.md, thinkOut+processed_text)",
@@ -543,6 +559,41 @@
         "Stage 1 减负与顺序流去刚性：取消强制 [顺序5项] 打勾清单，让 thinkOut 专注中文连读数字逐字分格；顺序流降级为无标签数值消歧参考，明确尊重独立病灶原称呼不强凑卵巢。",
         "Stage 2 统一三大正面心智模型：（1）有实测写实测、有未暴露写状态、未提及项省略，自然消除零空槽与未暴露冲突；（2）各解剖板块属性严格独立，内膜不均不串改子宫回声；（3）结论区分事实保真与表述规范，纯正常提示统一规范为院内标准句。",
         "Stage 2 扩充至 4 个边界示范正例，用正例直接示范未暴露保留、内膜/子宫跨块隔离与正常句规范化。"
+      ]
+    },
+    "4.0.0": {
+      "status": "active",
+      "immutable": false,
+      "git_tag": "v4.0.0",
+      "pipeline_pair": "Stage 1: v3/clean_v3.md (v3.1.0) + Stage 2: v4/generation_v4.md (v4.0.0)",
+      "intermediate_format": "lightweight_structured_doc (doc_spec_v3.md) -> embedded_dropdown_template_fill (generation_v4.md)",
+      "released_at": "2026-12-16",
+      "artifacts": {
+        "clean_paired": {
+          "path": "v3/clean_v3.md",
+          "bytes": 19831,
+          "chars": 9053,
+          "sha256": "a0149d741b8d5f83b4a4988895868f82d8730275a9e1da2ea43951f5dc22a345"
+        },
+        "generation": {
+          "path": "v4/generation_v4.md",
+          "bytes": 12359,
+          "chars": 5446,
+          "sha256": "84bc679d802a3188ad65b4e68bfdbb2311512b7b2188255c71d810f6775600b2"
+        },
+        "generation_txt": {
+          "path": "v4/generation_v4.txt",
+          "bytes": 12359,
+          "chars": 5446,
+          "sha256": "84bc679d802a3188ad65b4e68bfdbb2311512b7b2188255c71d810f6775600b2"
+        }
+      },
+      "results": [],
+      "analyses": [],
+      "changelog": [
+        "Generation 升级至 v4（MAJOR）：不再依赖外部传入 {templateInfo}（避免后端未传或直接传原始 .dtt 增加模型解析负担），将医院《常规不含卵泡》完整 25 个下拉/输入域直接文本化内嵌为 [下拉: ...] / [填数] 底稿。",
+        "Prompt 内明文解释 [下拉:]、[下拉(可选):] 与 [填数] 的含义，让模型像医生操作报告系统一样直接选下拉、填数字、删空槽、按锚点插病灶。",
+        "保留极简 4 条常见错误规避指南与 2 个边界示范正例，总计仅 5,446 汉字（12.4 KB）。"
       ]
     }
   }
