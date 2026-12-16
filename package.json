@@ -1,0 +1,15 @@
+{
+  "name": "ultrasound-prompts-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "validate": "node scripts/cli.mjs validate",
+    "probe": "node scripts/cli.mjs probe",
+    "eval": "node scripts/cli.mjs run",
+    "compare": "node scripts/cli.mjs compare",
+    "import-dtt": "node scripts/cli.mjs import-dtt"
+  }
+}

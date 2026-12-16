@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>院内模型报告生成测试平台</title>
+    <link rel="stylesheet" href="./lab.css?v=20261106a" />
+  </head>
+  <body class="lab-body">
+    <div class="lab-app">
+      <!-- ============ 侧边栏 ============ -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h3l2-5 3 10 2.5-7 2 4h5.5" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <p class="brand-title">院内模型报告测试平台</p>
+            <p class="brand-sub">Voice AI Report Lab</p>
+          </div>
+        </div>
+
+        <nav class="nav" id="labSteps">
+          <p class="nav-label">测试流程</p>
+          <button class="lab-step nav-item active" data-view="reports">
+            <span class="nav-icon">1</span>
+            <span class="nav-text"><strong>历史报告导入</strong><small>导入院内已完成报告</small></span>
+          </button>
+          <button class="lab-step nav-item" data-view="voice">
+            <span class="nav-icon">2</span>
+            <span class="nav-text"><strong>口述样例生成</strong><small>反向生成医生口述</small></span>
+          </button>
+          <button class="lab-step nav-item" data-view="scenarios">
+            <span class="nav-icon">3</span>
+            <span class="nav-text"><strong>提示词场景配置</strong><small>语音修正 / 报告生成</small></span>
+          </button>
+          <button class="lab-step nav-item" data-view="direct">
+            <span class="nav-icon">4</span>
+            <span class="nav-text"><strong>语音直跑测试</strong><small>导入语音＋正式报告</small></span>
+          </button>
+          <button class="lab-step nav-item" data-view="runs">
+            <span class="nav-icon">5</span>
+            <span class="nav-text"><strong>批量测试</strong><small>串联跑两个场景</small></span>
+          </button>
+          <button class="lab-step nav-item" data-view="compare">
+            <span class="nav-icon">6</span>
+            <span class="nav-text"><strong>对比分析</strong><small>定位问题场景</small></span>
+          </button>
+
+          <p class="nav-label">提示词工程 & Harness</p>
+          <button class="lab-step nav-item" data-view="harness">
+            <span class="nav-icon nav-icon-plain">⚡</span>
+            <span class="nav-text"><strong>提示词 &amp; Harness 快测</strong><small>校验 / 直连推理 / 断言</small></span>
+          </button>
+
+          <p class="nav-label">记录</p>
+          <button class="lab-step nav-item" data-view="history">
+            <span class="nav-icon nav-icon-plain">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v5h5" /><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" /><path d="M12 7v5l4 2" />
+              </svg>
+            </span>
+            <span class="nav-text"><strong>历史记录</strong><small>全部测试与数据</small></span>
+          </button>
+
+          <p class="nav-label">基础配置</p>
+          <button class="nav-item nav-sub" data-view="models">
+            <span class="nav-dot"></span><span class="nav-text"><strong>模型配置</strong></span>
+          </button>
+          <button class="nav-item nav-sub" data-view="templates">
+            <span class="nav-dot"></span><span class="nav-text"><strong>院内模板</strong></span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <span class="muted-cell">v2 Structured + Harness Platform</span>
+        </div>
+      </aside>
+
+      <!-- ============ 主内容区 ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">院内模型效果评测</p>
+            <h1 id="pageTitle">导入院内历史报告</h1>
+            <p class="subtitle" id="pageDesc">上传医院已完成的超声报告，系统会解析每一列，供你指定报告正文。</p>
+          </div>
+          <div class="topbar-actions">
+            <span id="pageBadge" class="safe-badge hidden">密钥本机保存</span>
+            <span id="healthStatus" class="status-pill">检查服务中</span>
+          </div>
+        </header>
+
+        <div id="fileModeNotice" class="notice hidden">
+          当前是直接打开文件模式，只能查看页面样式。请运行 <strong>npm start</strong> 后访问
+          <strong>http://127.0.0.1:3000</strong> 使用上传、模型调用与导出功能。
+        </div>
+
+        <div id="offlineNotice" class="notice hidden">
+          <strong>服务未连接，页面上的操作都会失败。</strong>
+          请在项目目录双击 <code>启动服务.command</code> 启动服务，然后按 <code>Cmd + Shift + R</code> 刷新本页
+          （地址需保持 <strong>http://127.0.0.1:3000</strong>）。
+        </div>
+
+        <!-- ============ Step 1 历史报告导入 ============ -->
+        <section class="panel lab-view" id="view-reports">
+          <div class="dropzone" id="reportDropzone">
+            <input type="file" id="reportFile" accept=".xls,.xlsx" />
+            <div class="dropzone-inner">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4M8 8l4-4 4 4" /><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+              </div>
+              <p class="dropzone-title">选择或拖入 Excel 文件</p>
+              <p class="dropzone-hint" id="reportUploadHint">支持 .xls 与 .xlsx，自动读取全部工作表</p>
+              <button type="button" id="uploadReportBtn" class="btn-primary">上传并解析</button>
+            </div>
+          </div>
+          <div id="reportMessage" class="message"></div>
+
+          <div id="reportConfirmBox" class="soft-box hidden">
+            <div class="form-grid">
+              <label>
+                <span>批次名称</span>
+                <input id="reportBatchName" placeholder="例如：妇科报告 9月批次" />
+              </label>
+              <label>
+                <span>工作表</span>
+                <select id="reportSheetSelect"></select>
+              </label>
+              <label>
+                <span>报告正文列（检查所见）</span>
+                <select id="reportColumnSelect"></select>
+              </label>
+              <label>
+                <span>检查结论列（可选，会与所见合并）</span>
+                <select id="reportConclusionColumnSelect"></select>
+              </label>
+              <div class="form-actions">
+                <button type="button" id="confirmReportBtn">确认入库</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="reportPreviewTable"><thead></thead><tbody></tbody></table>
+            </div>
+          </div>
+
+          <h3 class="sub-title">已导入批次</h3>
+          <div class="table-wrap">
+            <table id="reportBatchTable">
+              <thead><tr><th>名称</th><th>文件</th><th>报告列</th><th>报告数</th><th>导入时间</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ Step 2 口述样例生成 ============ -->
+        <section class="panel lab-view hidden" id="view-voice">
+          <div class="form-grid">
+            <label>
+              <span>报告批次</span>
+              <select id="voiceReportBatch"></select>
+            </label>
+            <label>
+              <span>生成模型</span>
+              <select id="voiceModel"></select>
+            </label>
+            <label>
+              <span>口述模板</span>
+              <select id="voiceTemplateSelect"></select>
+            </label>
+            <label>
+              <span>模板名称</span>
+              <input id="voiceTemplateName" maxlength="100" placeholder="例如：子宫肌瘤专用" />
+            </label>
+            <label>
+              <span>并发数</span>
+              <input id="voiceConcurrency" type="number" min="1" max="8" value="3" />
+            </label>
+            <label>
+              <span>限制条数（0=全部）</span>
+              <input id="voiceMaxCases" type="number" min="0" value="0" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="newVoiceTemplateBtn" class="secondary">新增模板</button>
+            <span class="muted-cell" id="voiceTemplateHint"></span>
+          </div>
+
+          <details class="prompt-details" open>
+            <summary>口述生成提示词（必须包含 <code>{finalReport}</code>）</summary>
+            <textarea id="voiceRulePrompt" rows="12" spellcheck="false"></textarea>
+            <div class="form-actions">
+              <button type="button" id="saveVoiceTemplateBtn">保存修改</button>
+              <button type="button" id="saveVoiceTemplateAsBtn" class="secondary">另存为新模板</button>
+              <button type="button" id="resetVoiceRuleBtn" class="secondary">恢复默认提示词</button>
+              <button type="button" id="delVoiceTemplateBtn" class="secondary">删除模板</button>
+              <span class="muted-cell" id="voiceRuleHint"></span>
+            </div>
+          </details>
+
+          <div class="form-actions">
+            <button type="button" id="generateVoiceBtn">开始生成口述样例</button>
+          </div>
+          <div id="voiceMessage" class="message"></div>
+          <div id="voiceProgress" class="progress-box hidden">
+            <div class="progress-bar"><div id="voiceProgressFill"></div></div>
+            <span id="voiceProgressText"></span>
+          </div>
+
+          <h3 class="sub-title">口述样例批次</h3>
+          <div class="table-wrap">
+            <table id="voiceBatchTable">
+              <thead><tr><th>名称</th><th>来源批次</th><th>口述模板</th><th>模型</th><th>成功/总数</th><th>最近生成</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div id="voicePreviewWrap" class="hidden">
+            <h3 class="sub-title">样例预览 <span class="muted-cell" id="voicePreviewName"></span></h3>
+            <p class="muted-cell">结果不符合要求时，在上方「口述模板」里改提示词（或换另一套模板），再在批次列表点「重新生成」即可重跑（勾选失败项可只补跑失败的）。</p>
+
+            <details class="prompt-details">
+              <summary>本次生成实际使用的提示词 <span class="muted-cell" id="voicePreviewPromptHint"></span></summary>
+              <pre class="prompt-view" id="voicePreviewPrompt"></pre>
+            </details>
+
+            <div class="table-wrap tall">
+              <table id="voicePreviewTable">
+                <thead><tr><th>#</th><th>口述（语音转写）</th><th>最终规范报告</th><th>状态</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Step 3 提示词场景配置 ============ -->
+        <section class="panel lab-view hidden" id="view-scenarios">
+          <div class="form-grid">
+            <label><span>提示词方案</span><select id="promptSchemeSelect"></select></label>
+            <label><span>方案名称</span><input id="promptSchemeName" maxlength="100" placeholder="例如：妇科模板－优化版" /></label>
+            <div class="form-actions"><button type="button" id="newPromptSchemeBtn" class="secondary">新增方案</button></div>
+          </div>
+          <p id="promptSchemeVersion" class="muted-cell">每套方案包含下方两段提示词，两个场景可各自绑定院内模板。选一套方案跑测试时，就按它绑定的模板与提示词执行；历史测试保留运行时的版本。</p>
+          <div class="scenario-grid">
+            <div class="scenario-card">
+              <div class="scenario-head">
+                <span class="scenario-index">场景一</span>
+                <h3>语音转文字修正</h3>
+                <span class="scene-code">SPEECH_TO_TEXT</span>
+              </div>
+              <p class="muted-cell">输入原始口述，输出去噪纠错后的口述文本（processed_text）。</p>
+              <label class="field"><span>使用模型</span><select id="scenario1Model"></select></label>
+              <label class="field"><span>绑定院内模板</span><select id="scenario1Template"></select></label>
+              <label class="field"><span>提示词</span>
+                <textarea id="scenario1Prompt" rows="16" spellcheck="false"></textarea>
+              </label>
+              <div class="field-hint">可用动态字段：<code>{voiceInfo}</code> = 原始口述；<code>{templateFindings}</code>、<code>{templateConclusion}</code>、<code>{templateInfo}</code> = 绑定的院内模板（不绑则沿用场景二的模板）</div>
+            </div>
+
+            <div class="scenario-card">
+              <div class="scenario-head">
+                <span class="scenario-index">场景二</span>
+                <h3>生成报告</h3>
+                <span class="scene-code">VOICE_REPORT_GENERATE</span>
+              </div>
+              <p class="muted-cell">输入场景一输出 + 院内模板，输出 findings（超声所见）/ conclusion（超声提示）。</p>
+              <label class="field"><span>使用模型</span><select id="scenario2Model"></select></label>
+              <label class="field"><span>绑定院内模板</span><select id="scenario2Template"></select></label>
+              <label class="field"><span>提示词</span>
+                <textarea id="scenario2Prompt" rows="16" spellcheck="false"></textarea>
+              </label>
+              <div class="field-hint">可用动态字段：<code>{templateFindings}</code> = 模板「超声所见」，<code>{templateConclusion}</code> = 模板「超声提示」，<code>{templateInfo}</code> = 完整模板，<code>{structuredData}</code> 或 <code>{voiceInfo}</code> = 场景一输出（必须包含其一）</div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="savePromptSchemeAsBtn" class="secondary">另存为新方案</button>
+            <button type="button" id="saveScenariosBtn">保存方案</button>
+          </div>
+          <div id="scenarioMessage" class="message"></div>
+
+          <h3 class="sub-title">对比分析提示词（交给模型做对比）</h3>
+          <p class="muted-cell">对比分析不再用固定规则，而是把「原始口述 / 场景一输出 / 场景二输出 / 院内正确报告」交给模型对比，并判断问题出在哪一步。</p>
+          <div class="scenario-grid">
+            <div class="scenario-card">
+              <div class="scenario-head">
+                <span class="scenario-index">①</span>
+                <h3>问题详情生成</h3>
+              </div>
+              <p class="muted-cell">逐条样例对比，输出问题详情 JSON（含「是哪一步丢的/编的」）。</p>
+              <label class="field"><span>提示词</span>
+                <textarea id="issuePrompt" rows="18" spellcheck="false"></textarea>
+              </label>
+              <div class="field-hint">可用动态字段：<code>{scenario1Prompt}</code>、<code>{scenario2Prompt}</code>、<code>{cases}</code>（样例集合）</div>
+            </div>
+
+            <div class="scenario-card">
+              <div class="scenario-head">
+                <span class="scenario-index">②</span>
+                <h3>复核（第二道审核）</h3>
+              </div>
+              <p class="muted-cell">把上一步的问题清单当"待审材料"再审一遍：删误报、去重复、纠正归因、补漏报。单次调用结果会飘，这一道能明显收敛。</p>
+              <label class="field"><span>提示词</span>
+                <textarea id="reviewPrompt" rows="18" spellcheck="false"></textarea>
+              </label>
+              <div class="field-hint">可用动态字段：<code>{scenario1Prompt}</code>、<code>{scenario2Prompt}</code>、<code>{cases}</code>、<code>{issuesJson}</code>（初评清单）</div>
+            </div>
+
+            <div class="scenario-card">
+              <div class="scenario-head">
+                <span class="scenario-index">③</span>
+                <h3>提示词修改建议</h3>
+              </div>
+              <p class="muted-cell">结合上一步检出的问题，对照两个场景的提示词给出具体改法。</p>
+              <label class="field"><span>提示词</span>
+                <textarea id="advicePrompt" rows="18" spellcheck="false"></textarea>
+              </label>
+              <div class="field-hint">可用动态字段：<code>{scenario1Prompt}</code>、<code>{scenario2Prompt}</code>、<code>{issuesJson}</code>（检出的问题）</div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="saveComparePromptsBtn">保存对比分析提示词</button>
+            <button type="button" id="resetComparePromptsBtn" class="secondary">恢复默认</button>
+          </div>
+          <div id="comparePromptsMessage" class="message"></div>
+        </section>
+
+        <!-- ============ Step 4 语音直跑测试 ============ -->
+        <section class="panel lab-view hidden" id="view-direct">
+          <p class="muted-cell">
+            导入「原始语音转写文本 + 正式发布报告」两列 Excel，按你选的院内模板与两套提示词依次跑
+            场景一（语音修正）→ 场景二（生成报告），再与正式报告逐条对比，最后输出一张汇总表。
+          </p>
+
+          <div class="dropzone" id="directDropzone">
+            <input type="file" id="directFile" accept=".xls,.xlsx" />
+            <div class="dropzone-inner">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4M8 8l4-4 4 4" /><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+              </div>
+              <p class="dropzone-title">选择或拖入 Excel 文件（含语音文本列与正式报告列）</p>
+              <p class="dropzone-hint" id="directUploadHint">支持 .xls 与 .xlsx，上传后指定是哪两列</p>
+              <button type="button" id="directUploadBtn" class="btn-primary">上传并解析</button>
+            </div>
+          </div>
+          <div id="directMessage" class="message"></div>
+
+          <div id="directConfirmBox" class="soft-box hidden">
+            <div class="form-grid">
+              <label><span>批次名称</span><input id="directBatchName" placeholder="例如：语音直跑 9月批次" /></label>
+              <label><span>工作表</span><select id="directSheetSelect"></select></label>
+              <label><span>原始语音转写文本列</span><select id="directVoiceColumn"></select></label>
+            </div>
+            <div class="form-grid">
+              <div class="wide-field column-picker">
+                <span class="picker-label">正式发布报告列<em>可多选，按表格列顺序拼接（例如「检查所见 + 检查结论」）</em></span>
+                <div class="check-list" id="directReportColumns"></div>
+              </div>
+              <div class="form-actions"><button type="button" id="directConfirmBtn">确认入库</button></div>
+            </div>
+            <div class="table-wrap">
+              <table id="directPreviewTable"><thead></thead><tbody></tbody></table>
+            </div>
+          </div>
+
+          <h3 class="sub-title">已导入的语音批次</h3>
+          <div class="table-wrap">
+            <table id="directBatchTable">
+              <thead><tr><th>名称</th><th>文件</th><th>语音列 / 报告列</th><th>可用/总数</th><th>导入时间</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-title">运行配置</h3>
+          <div class="form-grid">
+            <label><span>语音批次</span><select id="directRunBatch"></select></label>
+            <label><span>院内模板</span><select id="directRunTemplate"></select></label>
+            <label><span>语音转文字修正提示词</span><select id="directS1PromptFrom"></select></label>
+            <label><span>生成报告提示词</span><select id="directS2PromptFrom"></select></label>
+            <label><span>生成模型 · 场景一（语音修正）</span><select id="directS1Model"></select></label>
+            <label><span>生成模型 · 场景二（生成报告）</span><select id="directS2Model"></select></label>
+            <label><span>评测模型</span><select id="directAnalysisModel"></select></label>
+            <label><span>Harness</span><select id="directRunHarness"><option value="">自动（按提示词/方案）</option></select></label>
+            <label class="checkbox-row"><input type="checkbox" id="directAutoAnalyze" checked /><span>生成后自动评测（关掉则只出报告，之后可补评测）</span></label>
+            <label><span>并发数</span><input id="directConcurrency" type="number" min="1" max="8" value="2" /></label>
+            <div class="form-actions">
+              <button type="button" id="directStartBtn">开始跑</button>
+              <button type="button" id="directExportBtn" class="secondary">导出汇总表</button>
+            </div>
+          </div>
+          <p class="muted-cell" id="directRunHint">选「提示词方案」会带出它绑定的院内模板和两段提示词；模板与两段提示词也可以单独替换。</p>
+          <details class="prompt-details">
+            <summary>本次实际使用的提示词</summary>
+            <p class="muted-cell">场景一（语音转文字修正）</p>
+            <pre class="prompt-view" id="directS1PromptView"></pre>
+            <p class="muted-cell">场景二（生成报告）</p>
+            <pre class="prompt-view" id="directS2PromptView"></pre>
+          </details>
+
+          <div id="directRunMessage" class="message"></div>
+          <div id="directProgress" class="progress-box hidden">
+            <div class="progress-bar"><div id="directProgressFill"></div></div>
+            <span id="directProgressText"></span>
+          </div>
+
+          <h3 class="sub-title">汇总表 <span class="muted-cell" id="directResultHint"></span></h3>
+          <div class="table-wrap tall">
+            <table id="directResultTable">
+              <thead><tr><th>#</th><th>原始语音文本</th><th>语音文字修正结果</th><th>生成报告结果</th><th>正式报告</th><th>问题详情（评测结果）</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ Step 5 批量测试 ============ -->
+        <section class="panel lab-view hidden" id="view-runs">
+          <div class="form-grid">
+            <label>
+              <span>口述样例批次</span>
+              <select id="runVoiceBatch"></select>
+            </label>
+            <label><span>本次提示词方案</span><select id="runPromptScheme"></select></label>
+            <label><span>评测模型</span><select id="runAnalysisModel"></select></label>
+            <label><span>Harness</span><select id="runHarness"><option value="">自动（按方案/提示词）</option></select></label>
+            <label class="checkbox-row"><input type="checkbox" id="runAutoAnalyze" checked /><span>生成后自动评测</span></label>
+            <label>
+              <span>并发数</span>
+              <input id="runConcurrency" type="number" min="1" max="8" value="2" />
+            </label>
+            <label><span>测试模式</span><select id="runMode">
+              <option value="direct">院内生成＋模型评测</option>
+              <option value="gate">门禁前后效果对比（仅走门禁）</option>
+            </select></label>
+            <div class="form-actions">
+              <button type="button" id="startRunBtn">开始测试</button>
+            </div>
+          </div>
+          <div id="gateRunFields" class="hidden">
+            <div class="form-grid">
+              <label><span>门禁服务地址</span><input id="gateBaseUrl" type="url" value="http://127.0.0.1:15445" /></label>
+              <label><span>系统来源</span><input id="gateSystemSource" value="UIS" /></label>
+            </div>
+            <p class="muted-cell">每条样例仅通过门禁调用语音清洗和报告生成两步，不额外直连院内模型。两个场景的院内 Copilot 配置用于提供鉴权与机构信息；实际请求发送到门禁服务地址。门禁自动质控并可能改写报告；对比分析以表格展示原始口述、清洗后口述、院内参考报告、门禁前报告、门禁后报告与门禁效果分析，其中门禁效果分析由分析模型对门禁前后的报告做效果评价。</p>
+          </div>
+          <div class="scenario-summary" id="runScenarioSummary"></div>
+          <p class="muted-cell">整批院内结果生成后自动调用评测模型；评测全部完成后才统计问题占比。同一批样例可换方案再次测试。</p>
+          <div id="runMessage" class="message"></div>
+          <div id="runProgress" class="progress-box hidden">
+            <div class="progress-bar"><div id="runProgressFill"></div></div>
+            <span id="runProgressText"></span>
+          </div>
+
+          <h3 class="sub-title">测试记录 <span class="muted-cell">（自动保存在本机 data/lab/runs，重启服务不丢失）</span></h3>
+          <div class="table-wrap">
+            <table id="runTable">
+              <thead><tr><th>任务</th><th>口述批次</th><th>样例数</th><th>状态</th><th>问题样例占比</th><th>开始时间</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ Step 6 对比分析 ============ -->
+        <section class="panel lab-view hidden" id="view-compare">
+          <!-- 数据来源：测试记录（跑批产物） / 导入记录（外部 Excel） -->
+          <div class="source-switch" id="compareSourceSwitch">
+            <button type="button" class="source-tab active" data-compare-source="run">
+              <strong>选测试记录</strong><small>用本平台跑批产生的记录</small>
+            </button>
+            <button type="button" class="source-tab" data-compare-source="import">
+              <strong>导入记录</strong><small>从 Excel 导入六列文本</small>
+            </button>
+          </div>
+
+          <!-- ======= 来源一：测试记录（原有链路，保持不变） ======= -->
+          <div id="compareRunPane">
+            <div class="form-grid">
+              <label>
+                <span>选择测试记录</span>
+                <select id="compareRunSelect"></select>
+              </label>
+              <label class="checkbox-row"><input type="checkbox" id="onlyIssues" /><span>只看有问题</span></label>
+              <div class="form-actions">
+                <button type="button" id="exportRunBtn" class="secondary">导出对比报告</button>
+              </div>
+            </div>
+
+            <div class="advice-box">
+              <div class="advice-head">
+                <div>
+                  <h3 class="sub-title" id="analyzeTitle">问题详情（模型对比）</h3>
+                  <p class="muted-cell" id="analyzeDesc">把每条样例的「原始口述 / 场景一输出 / 场景二输出 / 院内正确报告」交给模型对比，判断问题出在场景一还是场景二，结果会覆盖下方「问题详情」列。</p>
+                </div>
+                <button type="button" id="analyzeRunBtn">用模型重新分析</button>
+              </div>
+              <div class="form-grid">
+                <label><span>分析模型</span><select id="analyzeModel"></select></label>
+                <label><span>每批样例数</span><input id="analyzeBatch" type="number" min="1" max="20" value="5" /></label>
+              </div>
+              <p class="muted-cell">分析模型用通用模型即可，不必和场景二一致。「院内 Copilot」需要 5894 服务在线，不在线时会直接连接失败；此时请改选网关等通用模型。</p>
+              <div id="analyzeMessage" class="message"></div>
+              <div id="analyzeProgress" class="progress-box hidden">
+                <div class="progress-bar"><div id="analyzeProgressFill"></div></div>
+                <span id="analyzeProgressText"></span>
+              </div>
+              <div id="analyzeSummary" class="muted-cell"></div>
+            </div>
+
+            <div id="compareSummary" class="summary-grid"></div>
+            <div id="compareVerdict" class="verdict hidden"></div>
+            <div id="gateComparePanel"></div>
+
+            <div class="advice-box" id="adviceBox">
+              <div class="advice-head">
+                <div>
+                  <h3 class="sub-title">提示词修改建议</h3>
+                  <p class="muted-cell">整批评测完成后，结合本次测试保存的提示词版本和你勾选的问题案例生成建议（一次调用，约几分钟）。</p>
+                </div>
+                <button type="button" id="genAdviceBtn">分析并生成建议</button>
+              </div>
+              <div id="adviceScopeBar" class="scope-bar"></div>
+              <div id="adviceMessage" class="message"></div>
+              <div id="adviceContent" class="advice-content hidden"></div>
+            </div>
+
+            <div class="table-wrap tall" id="compareTableWrap">
+              <table id="compareTable">
+                <thead><tr><th>#</th><th>结论</th><th>纳入建议</th><th>原始口述</th><th>场景一输出</th><th>院内正确报告</th><th>场景二输出</th><th>问题详情</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ======= 来源二：导入记录（六列复盘） ======= -->
+          <div id="compareImportPane" class="hidden">
+            <p class="muted-cell">
+              导入一批已经跑完的记录做复盘：每行六列 ——
+              <strong>本段口述</strong>、<strong>修正结果</strong>、<strong>生成所见</strong>、<strong>生成结论</strong>、
+              <strong>正式报告所见</strong>、<strong>正式报告结论</strong>。
+              模型会按「先列差别点 → 再逐条根因定位 → 最后汇总真实问题点」三步给出结论。
+            </p>
+
+            <div class="dropzone" id="cmpImportDropzone">
+              <input type="file" id="cmpImportFile" accept=".xls,.xlsx" />
+              <div class="dropzone-inner">
+                <div class="dropzone-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4M8 8l4-4 4 4" /><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                  </svg>
+                </div>
+                <p class="dropzone-title">选择或拖入 Excel 文件（六列对比记录）</p>
+                <p class="dropzone-hint" id="cmpImportHint">支持 .xls 与 .xlsx，上传后逐个指定六列对应的表头</p>
+                <button type="button" id="cmpImportUploadBtn" class="btn-primary">上传并解析</button>
+              </div>
+            </div>
+            <div id="cmpImportMessage" class="message"></div>
+
+            <div id="cmpImportConfirmBox" class="soft-box hidden">
+              <div class="form-grid">
+                <label><span>批次名称</span><input id="cmpImportName" placeholder="例如：子宫卵泡 11月复盘" /></label>
+                <label><span>工作表</span><select id="cmpImportSheet"></select></label>
+              </div>
+              <div class="cmp-map-grid" id="cmpImportMapping"></div>
+              <p class="muted-cell">除「本段口述」必填外，其余列按实际存在的选；没有的留空即可，模型会按缺失处理。</p>
+              <div class="form-actions">
+                <button type="button" id="cmpImportConfirmBtn">确认入库</button>
+              </div>
+              <div class="table-wrap">
+                <table id="cmpImportPreviewTable"><thead></thead><tbody></tbody></table>
+              </div>
+            </div>
+
+            <h3 class="sub-title">已导入的对比记录</h3>
+            <div class="table-wrap">
+              <table id="cmpImportTable">
+                <thead><tr><th>名称</th><th>文件</th><th>可用/总数</th><th>已分析</th><th>导入时间</th><th>操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="advice-box" id="cmpImportRunBox">
+              <div class="advice-head">
+                <div>
+                  <h3 class="sub-title">三步复盘</h3>
+                  <p class="muted-cell">① 列出正式报告与生成报告的差别点 → ② 每个差别点按「修正结果 → 口述原句 → 口述后文更正」定责 → ③ 汇总该案例真实成立的问题点。</p>
+                </div>
+                <div class="form-actions">
+                  <button type="button" id="cmpImportCancelBtn" class="btn-ghost hidden">停止分析</button>
+                  <button type="button" id="cmpImportResumeBtn" class="btn-ghost hidden">续跑未完成的</button>
+                  <button type="button" id="cmpImportAnalyzeBtn">开始分析</button>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label><span>分析模型</span><select id="cmpImportModel"></select></label>
+                <label><span>每批案例数</span><input id="cmpImportBatch" type="number" min="1" max="10" value="1" /></label>
+                <label>
+                  <span>分析轮次</span>
+                  <select id="cmpImportRounds">
+                    <option value="1">1 轮（快，容易漏）</option>
+                    <option value="2" selected>2 轮（推荐）</option>
+                    <option value="3">3 轮（最全，耗时成倍）</option>
+                  </select>
+                </label>
+              </div>
+              <p class="muted-cell">
+                每批 1 例最好：单例要输出的内容较长，批量过大会被截断。
+                多轮分析会把每个案例独立跑 2～3 遍再合并差别点 —— 单轮清单式提示必然会漏「整句多/少」和「近义词替换」，
+                多轮取并集是唯一可靠的补法。耗时按轮次线性增长。
+              </p>
+              <div id="cmpImportRunMessage" class="message"></div>
+              <div id="cmpImportProgress" class="progress-box hidden">
+                <div class="progress-bar"><div id="cmpImportProgressFill"></div></div>
+                <span id="cmpImportProgressText"></span>
+              </div>
+            </div>
+
+            <div id="cmpImportSummary" class="summary-grid"></div>
+
+            <div class="cmp-result-bar hidden" id="cmpImportResultBar">
+              <div class="cmp-legend">
+                <span class="cmp-legend-item"><i class="cmp-mark add"></i>正式报告新增 / 改成的写法</span>
+                <span class="cmp-legend-item"><i class="cmp-mark del"></i>正式报告删除 / 改掉的写法</span>
+                <span class="cmp-legend-item"><i class="cmp-mark mod"></i>整段被改写（补了内容）</span>
+              </div>
+              <div class="form-actions">
+                <button type="button" id="cmpImportExportBtn" class="btn-ghost">一键导出 Excel</button>
+              </div>
+            </div>
+            <div id="cmpImportResult"></div>
+          </div>
+        </section>
+
+        <!-- ============ 历史记录 ============ -->
+        <section class="panel lab-view hidden" id="view-history">
+          <div class="history-overview" id="historyOverview"></div>
+
+          <div class="tabs">
+            <button type="button" class="tab active" data-tab="runs">测试记录 <span class="tab-count" id="tabCountRuns">0</span></button>
+            <button type="button" class="tab" data-tab="voice">口述样例 <span class="tab-count" id="tabCountVoice">0</span></button>
+            <button type="button" class="tab" data-tab="reports">历史报告 <span class="tab-count" id="tabCountReports">0</span></button>
+          </div>
+
+          <div class="history-panel" id="panel-runs">
+            <div class="table-wrap">
+              <table id="historyRunTable">
+                <thead><tr><th>任务</th><th>模型链</th><th>模板</th><th>样例</th><th>状态</th><th>问题</th><th>开始时间</th><th>操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="history-panel hidden" id="panel-voice">
+            <div class="table-wrap">
+              <table id="historyVoiceTable">
+                <thead><tr><th>批次名称</th><th>来源报告批次</th><th>生成模型</th><th>成功/总数</th><th>生成时间</th><th>操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="history-panel hidden" id="panel-reports">
+            <div class="table-wrap">
+              <table id="historyReportTable">
+                <thead><tr><th>批次名称</th><th>文件</th><th>报告列</th><th>报告数</th><th>导入时间</th><th>操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="storage-hint">
+            所有记录保存在本机 <code>data/lab/</code> 目录，服务重启、关闭浏览器都不会丢失，默认也不会自动清理。备份时直接复制该目录即可。
+          </p>
+        </section>
+
+        <!-- ============ 模型配置 ============ -->
+        <section class="panel lab-view hidden" id="view-models">
+          <form id="modelForm" class="form-grid">
+            <input type="hidden" name="id" />
+            <label><span>模型名称</span><input name="name" required placeholder="例如：院内 Copilot / 口述生成模型" /></label>
+            <label><span>接口类型</span>
+              <select name="adapter" id="modelAdapter">
+                <option value="openai">OpenAI 兼容（/chat/completions）</option>
+                <option value="copilot">院内 Copilot 直连（/api/v1/copilot/prompt）</option>
+                <option value="codebuddy">WorkBuddy / CodeBuddy（/v2/chat/completions，仅流式）</option>
+              </select>
+            </label>
+            <label class="wide-field"><span>接口地址</span><input name="baseUrl" required placeholder="OpenAI：https://xxx/v1　｜　院内 Copilot：http://127.0.0.1:5894　｜　WorkBuddy：https://www.codebuddy.cn" /></label>
+            <label class="openai-field"><span>模型标识</span><input name="model" placeholder="deepseek-v4-flash-0731" /></label>
+            <label class="openai-field"><span>APIKey</span><input name="apiKey" type="password" autocomplete="off" /></label>
+            <label class="openai-field"><span>APISecret</span><input name="apiSecret" type="password" autocomplete="off" /></label>
+            <label><span>鉴权方式</span>
+              <select name="authType">
+                <option value="bearer">Bearer Token</option>
+                <option value="api-key">API Key Header</option>
+                <option value="none">无鉴权</option>
+              </select>
+            </label>
+            <label><span>超时毫秒</span><input name="timeoutMs" type="number" min="1000" step="1000" value="120000" /></label>
+            <label class="openai-field"><span>最大输出长度</span><input name="maxTokens" type="number" min="256" step="256" value="4000" /></label>
+            <label class="openai-field"><span>temperature</span><input name="temperature" type="number" min="0" step="0.1" value="0.1" /></label>
+            <label class="openai-field"><span>思考强度</span>
+              <select name="thinkingLevel">
+                <option value="">默认（不传 thinking）</option>
+                <option value="low">low</option>
+                <option value="high">high</option>
+                <option value="max">max</option>
+                <option value="disabled">关闭思考</option>
+              </select>
+            </label>
+
+            <div class="copilot-fields hidden" id="copilotFields">
+              <label><span>医院 SOID（hospitalSOID）</span><input name="hospitalSOID" placeholder="数字形式的 AI 机构 SOID，必填" /></label>
+              <label><span>规则 ID（CPT_TRACE_ID）</span><input name="traceId" placeholder="对应 AI 规则 ID" /></label>
+              <label><span>wx-user-id</span><input name="wxUserId" placeholder="2" /></label>
+              <label><span>wx-biz-code</span><input name="wxBizCode" placeholder="WiNEX_PACS" /></label>
+              <label class="wide-field"><span>wx-api-key</span>
+                <input name="wxApiKey" type="password" autocomplete="off" placeholder="st-xxxxxxxx==" />
+              </label>
+              <label class="wide-field"><span>自定义请求头（每行 Key: Value，可选；同名会覆盖上面的头）</span>
+                <textarea name="customHeaders" rows="3" placeholder="X-Extra: xxx"></textarea>
+              </label>
+            </div>
+
+            <label class="checkbox-row"><input name="enabled" type="checkbox" checked /><span>启用</span></label>
+            <div class="form-actions">
+              <button type="submit">保存模型</button>
+              <button type="button" id="resetModelForm" class="secondary">清空</button>
+            </div>
+          </form>
+          <div id="modelMessage" class="message"></div>
+          <div class="table-wrap">
+            <table id="modelTable">
+              <thead><tr><th>模型名称</th><th>类型</th><th>接口地址</th><th>模型标识</th><th>APIKey</th><th>超时</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 院内模板 ============ -->
+        <section class="panel lab-view hidden" id="view-templates">
+          <div class="upload-row">
+            <input type="file" id="templateDttFile" accept=".dtt" />
+            <button type="button" id="importDttBtn" class="secondary">导入 .dtt 模板</button>
+            <span class="muted-cell">支持从院内系统导出的 .dtt 报告模板文件</span>
+          </div>
+          <div id="templateImportMessage" class="message"></div>
+
+          <form id="templateForm" class="form-grid">
+            <input type="hidden" name="id" />
+            <label><span>模板名称</span><input name="name" required placeholder="例如：妇科超声正常模板" /></label>
+            <label class="wide-field"><span>超声所见（模板骨架）</span>
+              <textarea name="findings" rows="9" placeholder="【子宫】【经阴道】&#10;子宫位置：前位；子宫大小：长径mm，左右径mm，前后径mm；&#10;子宫形态：规则；子宫回声：欠均匀，肌层彩色血流星点状，&#10;内膜厚度mm，宫内IUD: 。宫颈长度:mm&#10;【附件】&#10;右卵巢：大小mm&#10;左卵巢：大小mm&#10;【盆腔积液】：无。"></textarea>
+            </label>
+            <label class="wide-field"><span>超声提示（结论默认值）</span>
+              <textarea name="conclusion" rows="4" placeholder="目前子宫及双卵巢未见明显异常占位。"></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit">保存模板</button>
+              <button type="button" id="resetTemplateForm" class="secondary">清空</button>
+            </div>
+          </form>
+          <div id="templateMessage" class="message"></div>
+          <div class="table-wrap">
+            <table id="templateTable">
+              <thead><tr><th>模板名称</th><th>超声所见</th><th>超声提示</th><th>创建时间</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 提示词 & Harness 快测 ============ -->
+        <section class="panel lab-view hidden" id="view-harness">
+          <div class="advice-box">
+            <div class="advice-head">
+              <div>
+                <h3 class="sub-title">仓库版本与静态校验（manifest.json）</h3>
+                <p class="muted-cell" id="harnessManifestInfo">正在读取仓库 manifest.json...</p>
+              </div>
+              <div class="form-actions">
+                <button type="button" id="validateRepoBtn" class="secondary">一键校验 Schema / 正例 / Manifest</button>
+                <button type="button" id="syncManifestSchemeBtn">同步仓库 v2 到提示词方案</button>
+              </div>
+            </div>
+            <div id="harnessRepoMessage" class="message"></div>
+            <pre class="prompt-view hidden" id="validateOutput"></pre>
+          </div>
+
+          <h3 class="sub-title">单句直接推理快测（Clean → Schema → Generate → 临床断言）</h3>
+          <div class="form-grid">
+            <label><span>推理模型</span><select id="quickModelSelect"></select></label>
+            <label><span>院内模板</span><select id="quickTemplateSelect"></select></label>
+            <label><span>Harness</span><select id="quickHarnessSelect"></select></label>
+            <label class="checkbox-row"><input type="checkbox" id="quickAutoTemplate" /><span>启用结构化字段自动匹配 DTT 模板</span></label>
+            <label class="wide-field"><span>原始口述文本（ASR 转写）</span>
+              <textarea id="quickVoiceInput" rows="4" placeholder="例如：后位子宫，大小56乘52乘49，内膜13，回声欠均，宫颈33，后壁肌层中低回声直径8mm，右卵巢28乘21乘15，左侧无回声30乘27乘24。提示子宫小肌瘤可能，内膜欠均。"></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="button" id="quickRunBtn">立即调用推理测试</button>
+            </div>
+          </div>
+          <div id="quickRunMessage" class="message"></div>
+
+          <div id="quickResultBox" class="hidden">
+            <div class="scenario-grid">
+              <div class="scenario-card">
+                <div class="scenario-head">
+                  <span class="scenario-index">Stage 1</span>
+                  <h3>结构化提取</h3>
+                  <span class="scene-code" id="quickSchemaBadge">-</span>
+                </div>
+                <pre class="prompt-view" id="quickS1Output"></pre>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-head">
+                  <span class="scenario-index">Stage 2</span>
+                  <h3>最终渲染报告</h3>
+                  <span class="scene-code" id="quickTemplateUsed">-</span>
+                </div>
+                <pre class="prompt-view" id="quickS2Output"></pre>
+              </div>
+            </div>
+            <div class="soft-box">
+              <h4 class="sub-title">临床断言与 Harness 审计：<span id="quickAuditSummary"></span></h4>
+              <pre class="prompt-view" id="quickAuditIssues"></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 测试记录详情抽屉 -->
+    <div class="drawer hidden" id="runDrawer">
+      <div class="drawer-mask" data-close-drawer></div>
+      <aside class="drawer-panel">
+        <header class="drawer-head">
+          <div>
+            <h3 id="drawerTitle">测试记录详情</h3>
+            <p class="muted-cell" id="drawerSubtitle"></p>
+          </div>
+          <div class="drawer-actions">
+            <button type="button" class="secondary" id="drawerExportBtn">导出 Excel</button>
+            <button type="button" class="secondary" data-close-drawer>关闭</button>
+          </div>
+        </header>
+        <div class="drawer-body" id="drawerBody"></div>
+      </aside>
+    </div>
+
+    <!-- 脚本加载自检：若 lab.js 未能执行（例如用 file:// 直接打开），1.5 秒后自动显示 -->
+    <div id="bootNotice" class="boot-notice hidden">
+      <strong>页面脚本未能加载，按钮不会响应。</strong>
+      请通过 <a href="http://127.0.0.1:3000">http://127.0.0.1:3000</a> 访问本工具 ——
+      不要直接双击打开 HTML 文件。若服务未启动，请先双击项目目录里的 <code>启动服务.command</code>。
+    </div>
+    <script>
+      window.__labBooted = false;
+      setTimeout(function () {
+        if (!window.__labBooted) {
+          var el = document.getElementById('bootNotice');
+          if (el) el.classList.remove('hidden');
+        }
+      }, 1500);
+    </script>
+    <script type="module" src="./lab.js?v=20261106a"></script>
+  </body>
+</html>
